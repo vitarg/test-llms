@@ -1,0 +1,50 @@
+name: Publish Tower Defense benchmark
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GAME: tower-defense-runs/gpt-6.2-astra-medium/2026-12-04T19-39-15.211Z-codex-gpt-6.2-astra-gsZO3J/game
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build Astra game for its Pages subdirectory
+        working-directory: ${{ env.GAME }}
+        run: |
+          npm ci
+          npm run build -- --base ./
+      - name: Assemble site
+        run: |
+          mkdir -p pages-dist
+          cp pages/index.html pages-dist/
+          cp -R "$GAME/dist" pages-dist/astra
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
