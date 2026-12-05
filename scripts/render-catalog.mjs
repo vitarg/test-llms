@@ -18,10 +18,12 @@ function entry(run, index) {
     ? `<img class="scene" src="./${escape(run.preview)}" alt="${escape(run.alt || "")}" width="1440" height="810" loading="${index < 2 ? "eager" : "lazy"}">`
     : `<span class="no-preview">${escape(run.previewNote ?? "Снимок недоступен")}</span>`;
   const tokens = run.totalTokens ?? run.minimumTokens;
+  const action = run.launchError ? "Открыть сборку" : "Играть";
+  const note = run.launchError || (run.preview && run.previewNote);
   const caption = `<span class="cover-caption"><span class="game-name">${title}</span>
-    ${run.publish ? `<span class="play">${play}Играть</span>` : '<span class="unavailable">Без сборки</span>'}</span>`;
+    ${run.publish ? `<span class="play">${run.launchError ? "" : play}${action}</span>` : '<span class="unavailable">Без сборки</span>'}</span>`;
   const cover = run.publish
-    ? `<a class="cover" href="./${escape(run.slug)}/" aria-label="Играть в «${title}» — ${model} ${escape(run.effort ?? "")}">${picture}${caption}</a>`
+    ? `<a class="cover" href="./${escape(run.slug)}/" aria-label="${run.launchError ? action : "Играть в"} «${title}» — ${model} ${escape(run.effort ?? "")}">${picture}${caption}</a>`
     : `<div class="cover">${picture}${caption}</div>`;
   const cardUrl = "https://github.com/vitarg/test-llms/blob/main/" +
     run.runDir.split("/").map(encodeURIComponent).join("/") + "/result.md";
@@ -30,7 +32,8 @@ function entry(run, index) {
     ${cover}
     <div class="entry-body">
       <div class="model-line"><h3>${model}</h3>${run.hardware ? `<span class="hardware"><span class="sr-only">Оборудование: </span>${escape(run.hardware)}</span>` : ""}</div>
-      <p class="meta">${run.effort ? `<span>Рассуждение <b>${escape(run.effort)}</b></span>` : ""}
+      <p class="meta">${note ? `<span><b>${escape(note)}</b></span>` : ""}
+        ${run.effort ? `<span>Рассуждение <b>${escape(run.effort)}</b></span>` : ""}
         ${run.quantization ? `<span title="Квантизация весов"><span class="sr-only">Квантизация </span>${escape(run.quantization)}</span>` : ""}
         <time datetime="${escape(run.startedAt)}">${date.format(new Date(run.startedAt))}</time></p>
       <div class="entry-foot">

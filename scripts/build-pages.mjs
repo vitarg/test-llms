@@ -36,6 +36,9 @@ for (const run of runs) {
   if (!isChildPath(run.runDir, "tower-defense-runs") || ![null, "vite", "dist"].includes(run.publish)) {
     throw new Error(`Invalid run directory or publication mode: ${run.slug}`);
   }
+  if (run.launchError != null && (!run.publish || typeof run.launchError !== "string" || !run.launchError.trim())) {
+    throw new Error(`A launch error for ${run.slug} requires a published build and a description.`);
+  }
   await access(join(root, run.runDir, "result.md"));
   if (run.preview != null) {
     if (!isChildPath(run.preview, "media")) throw new Error(`Invalid preview path: ${run.preview}`);

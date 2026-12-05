@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caucasus Defense: 19th Century</title>
+  <script type="module" crossorigin src="./assets/index-f2QfkhB7.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-PyBqPBOI.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="canvas"></canvas>
+        
+        <!-- UI Overlay -->
+        <div id="ui-layer">
+            <!-- HUD -->
+            <div id="hud" class="hidden">
+                <div class="stat-item">Gold: <span id="gold-val">0</span></div>
+                <div class="stat-item">Settlement HP: <span id="hp-val">100</span>%</div>
+                <div class="stat-item">Wave: <span id="wave-val">0</span></div>
+            </div>
+
+            <!-- Build Menu -->
+            <div id="build-menu" class="hidden">
+                <button class="build-btn" data-type="archer">
+                    <div class="btn-icon archer"></div>
+                    <div class="btn-info">
+                        <span class="name">Archer Tower</span>
+                        <span class="cost">50g</span>
+                    </div>
+                </button>
+                <button class="build-btn" data-type="musket">
+                    <div class="btn-icon musket"></div>
+                    <div class="btn-info">
+                        <span class="name">Musket Tower</span>
+                        <span class="cost">120g</span>
+                    </div>
+                </button>
+                <button class="build-btn" data-type="cannon">
+                    <div class="btn-icon cannon"></div>
+                    <div class="btn-info">
+                        <span class="name">Cannon Tower</span>
+                        <span class="cost">250g</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Wave Control -->
+            <div id="wave-control">
+                <button id="btn-start-wave" class="primary-btn">Start Wave</button>
+                <button id="btn-pause" class="secondary-btn">Pause</button>
+            </div>
+
+            <!-- Modals -->
+            <div id="modal-overlay" class="hidden">
+                <div id="modal-content">
+                    <h2 id="modal-title">Level Complete!</h2>
+                    <p id="modal-text">You defended the settlement.</p>
+                    <div id="modal-actions">
+                        <button id="btn-next-level" class="primary-btn">Next Level</button>
+                        <button id="btn-restart" class="secondary-btn">Restart Level</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
