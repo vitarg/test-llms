@@ -11,6 +11,36 @@
         ],
         "createdAt": "2026-12-05T07:59:42.178Z",
         "reason": "Maintainer tooling: this published game is a byte-identical benchmark artifact. The original Qwen output uses an 11px controls hint; preserving it allows fair comparison."
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "pages-dist/index.html"
+        ],
+        "createdAt": "2026-12-05T23:53:49.815Z",
+        "reason": "Agent review: Chrome measured the catalog h1 at 49.6–96px and body at 16px across 320–1440px viewports. The static HTML detector reports the h1 as 16px."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "pages-dist/gemma-4-26b-a4b/index.html",
+          "tower-defense-runs/gemma-4-26b-a4b-it-thinking/2026-12-05T23-29-48.318Z-opencode-gemma-gemma-4-26b-a4b-it-thinking-ImxHJz/game/index.html",
+          "tower-defense-runs/inkling-2-mini-xhigh/2026-12-05T09-20-49.836Z-opencode-inkling-inkling-2-mini-xhigh-PPJewG/game/index.html"
+        ],
+        "createdAt": "2026-12-05T23:53:58.854Z",
+        "reason": "Agent review: the Gemma buttons and Inkling controls hint are original benchmark outputs. The archived sources match the run files and the published Gemma HTML matches its archived build. Protocol v1 preserves these contrast defects for comparison."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "tower-defense-runs/inkling-2-mini-xhigh/2026-12-05T09-20-49.836Z-opencode-inkling-inkling-2-mini-xhigh-PPJewG/game/index.html",
+          "tower-defense-runs/inkling-2-mini-xhigh/2026-12-05T09-20-49.836Z-opencode-inkling-inkling-2-mini-xhigh-PPJewG/game/src/style.css"
+        ],
+        "createdAt": "2026-12-05T23:54:06.467Z",
+        "reason": "Agent review: the 3px gold left border on .hud-hint and .diag-item is present in the original Inkling run. Protocol v1 preserves the generated HTML and CSS for comparison."
       }
     ]
   }
