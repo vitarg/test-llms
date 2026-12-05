@@ -1,5 +1,22 @@
 [
   {
+    "slug": "inkling-2-mini",
+    "title": "Горный рубеж",
+    "model": "Inkling 2 Mini",
+    "effort": "xhigh",
+    "quantization": "UD-Q4_K_M",
+    "execution": "local",
+    "hardware": "Apple M2 Max · 96 ГиБ",
+    "startedAt": "2026-12-05T09:20:50.610Z",
+    "durationSeconds": 50914,
+    "totalTokens": null,
+    "minimumTokens": 1897555,
+    "runDir": "tower-defense-runs/inkling-2-mini-xhigh/2026-12-05T09-20-49.836Z-opencode-inkling-inkling-2-mini-xhigh-PPJewG",
+    "preview": null,
+    "previewNote": "OpenCode не дождался ответа сервера",
+    "publish": null
+  },
+  {
     "slug": "qwen4",
     "title": "Башни гор — защита аула",
     "model": "Qwen4 35B-A3B",

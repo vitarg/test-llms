@@ -1,0 +1,11 @@
+{
+  "source": "opencode api /api/session",
+  "id": "ses_dba7e684effe4DVyXJVH4bonMS",
+  "outcome": "failed",
+  "time": {
+    "created": 1796462450610,
+    "updated": 1796513365139,
+    "busy": 1796462450623,
+    "idle": 1796513365141
+  }
+}

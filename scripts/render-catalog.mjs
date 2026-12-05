@@ -16,7 +16,8 @@ function entry(run, index) {
   const title = escape(run.title);
   const picture = run.preview
     ? `<img class="scene" src="./${escape(run.preview)}" alt="${escape(run.alt || "")}" width="1440" height="810" loading="${index < 2 ? "eager" : "lazy"}">`
-    : '<span class="no-preview">Снимка пока нет</span>';
+    : `<span class="no-preview">${escape(run.previewNote ?? "Снимок недоступен")}</span>`;
+  const tokens = run.totalTokens ?? run.minimumTokens;
   const caption = `<span class="cover-caption"><span class="game-name">${title}</span>
     ${run.publish ? `<span class="play">${play}Играть</span>` : '<span class="unavailable">Без сборки</span>'}</span>`;
   const cover = run.publish
@@ -35,7 +36,7 @@ function entry(run, index) {
       <div class="entry-foot">
         <dl class="stats">
           <div><dt>Время прогона</dt><dd>${Number.isFinite(run.durationSeconds) ? duration(run.durationSeconds * 1000) : "Нет данных"}</dd></div>
-          <div><dt>Всего токенов</dt><dd>${Number.isFinite(run.totalTokens) ? number.format(run.totalTokens) : "Нет данных"}</dd></div>
+          <div><dt>${run.minimumTokens != null ? "Токенов не менее" : "Всего токенов"}</dt><dd>${Number.isFinite(tokens) ? number.format(tokens) : "Нет данных"}</dd></div>
         </dl>
         <a class="details" href="${cardUrl}" aria-label="Карточка прогона — ${model} ${escape(run.effort ?? "")}">Карточка прогона ${externalArrow}</a>
       </div>

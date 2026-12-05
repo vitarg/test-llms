@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Горный рубеж — 3D Tower Defense</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Кампания: титульный экран -->
+    <div id="screen-title" class="screen">
+      <div class="title-inner">
+        <div class="title-crest">♜</div>
+        <h1>Горный рубеж</h1>
+        <div class="title-sub">3D Tower Defense · горная оборона XIX века</div>
+        <div class="title-rule"></div>
+        <div class="title-desc">Черный бой у уходящих узких долин: защита горного поселения от отряда Российской империи.</div>
+        <div class="title-buttons">
+          <button id="btn-continue" class="btn btn-gold btn-lg" hidden>Продолжить кампанию</button>
+          <button id="btn-start" class="btn btn-gold btn-lg">Начать кампанию</button>
+          <button id="btn-levels" class="btn btn-ghost">Выбрать уровень</button>
+        </div>
+        <div class="title-foot">Вращение — ПКМ или Q/E · Масштаб — колесо · Карта — WASD / стрелки · Строительство и улучшения — между волнами и во время боя</div>
+      </div>
+    </div>
+
+    <!-- Уровни -->
+    <div id="screen-levels" class="screen" hidden>
+      <div class="panel panel-levels">
+        <div class="panel-head"><h2>Кампания</h2><button id="btn-levels-back" class="btn btn-ghost btn-sm">← Назад</button></div>
+        <div id="level-cards" class="level-cards"></div>
+      </div>
+    </div>
+
+    <!-- Игровой HUD -->
+    <div id="screen-game" class="screen" hidden>
+      <div class="hud-top">
+        <div class="hud-levels" id="hud-level"></div>
+        <div class="hud-status">
+          <div class="hp-wrap" title="Прочность поселения">
+            <div class="hp-head"><span>Поселение</span><span id="hp-text">100</span></div>
+            <div class="hp-bar"><div id="hp-fill" class="hp-fill"></div></div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="fund-wrap" title="Деньги"><span class="fund-label">♜</span><span id="funds">0</span></div>
+          <button id="btn-sound" class="icon-btn" title="Звук">🔊</button>
+          <button id="btn-pause" class="icon-btn" title="Пауза (Space)">⏸</button>
+          <button id="btn-menu" class="icon-btn" title="К выбору уровней">≡</button>
+        </div>
+      </div>
+
+      <div class="hud-hint" id="hud-hint"></div>
+
+      <div class="hud-bottom">
+        <div class="tower-palette" id="tower-palette"></div>
+        <div class="wave-panel" id="wave-panel"></div>
+      </div>
+
+      <div class="hud-selection" id="hud-selection" hidden></div>
+
+      <div class="toasts" id="toasts"></div>
+    </div>
+
+    <!-- Оверлей боя: пауза / поражение / победа -->
+    <div id="overlay" class="screen overlay" hidden>
+      <div class="panel panel-overlay" id="overlay-panel"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

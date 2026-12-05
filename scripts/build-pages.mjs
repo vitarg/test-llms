@@ -30,6 +30,9 @@ for (const run of runs) {
   if ([run.durationSeconds, run.totalTokens].some(n => n !== null && (!Number.isFinite(n) || n < 0))) {
     throw new Error(`Invalid metrics for ${run.slug}. Use null for unknown values.`);
   }
+  if (run.minimumTokens != null && (run.totalTokens !== null || !Number.isSafeInteger(run.minimumTokens) || run.minimumTokens < 0)) {
+    throw new Error(`A partial token count for ${run.slug} requires a nonnegative integer and totalTokens: null.`);
+  }
   if (!isChildPath(run.runDir, "tower-defense-runs") || ![null, "vite", "dist"].includes(run.publish)) {
     throw new Error(`Invalid run directory or publication mode: ${run.slug}`);
   }
