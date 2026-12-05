@@ -1,14 +1,25 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
+import { createServer } from "node:http";
+import { promisify } from "node:util";
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { createMeter as claudeMeter } from "./benchmark-claude.mjs";
+import { duration, timeRange } from "./run-time.mjs";
 
 const runner = fileURLToPath(new URL("./run-tower-defense.mjs", import.meta.url));
 const prompt = await readFile(new URL("../tower-defense-prompt-v1.md", import.meta.url), "utf8");
+
+test("formats duration and shows the second Moscow date across midnight", () => {
+  assert.equal(duration(1601461), "26 мин 41 с");
+  assert.equal(duration(8682395), "2 ч 24 мин 42 с");
+  assert.equal(duration(59999), "1 мин");
+  assert.equal(duration(12), "< 1 с");
+  assert.match(timeRange(new Date("2026-12-04T20:38Z"), new Date("2026-12-04T23:02Z")), /4 дек.*23:38 — 5 дек.*02:02 МСК/);
+});
 
 // Only this temporary executable receives the benchmark prompt.
 const fakeCodex = `#!/usr/bin/env node
@@ -42,6 +53,7 @@ const fakeOpenCode = `#!/usr/bin/env node
 const tokens = {input: 10, output: 2, reasoning: 3, cache: {read: 4, write: 1}};
 const emit = record => console.log(JSON.stringify(record));
 if (process.argv.includes("--version")) console.log("opencode fixture");
+else if (process.argv.includes("debug")) console.log(process.env.FIXTURE_CONFIG || "[]");
 else if (process.argv.includes("api")) {
   if (process.env.BENCHMARK_TEST_MODE === "offline") process.exit(1);
   const path = process.argv.at(-1);
@@ -86,7 +98,8 @@ test("records elapsed time and final token totals, retaining a separate failed a
   assert.equal(await readFile(join(firstDir, "prompt.md"), "utf8"), prompt);
   assert.equal((await readFile(join(firstDir, "game/received.txt"), "utf8")).trimEnd(), prompt.trimEnd());
   const card = await readFile(join(firstDir, "result.md"), "utf8");
-  assert.match(card, /210\D+14\D+224\b/);
+  assert.match(card, /224 всего \(210 входных, 14 выходных\)/);
+  assert.doesNotMatch(card, /Квантизация весов/);
   const elapsed = card.split("\n").find(line => /длительность/i.test(line));
   assert.ok(elapsed, "missing elapsed time");
   assert.ok(Number(elapsed.match(/\d+(?:[.,]\d+)?/)?.[0].replace(",", ".")) >= 1);
@@ -113,14 +126,14 @@ test("records elapsed time and final token totals, retaining a separate failed a
   const afterOpenCode = await readdir(runs);
   const latest = afterOpenCode.find(name => !afterInterrupt.includes(name));
   const openCodeCard = await readFile(join(runs, latest, "result.md"), "utf8");
-  assert.match(openCodeCard, /30\D+10\D+40\b/); // Parent and child, with cache and reasoning.
+  assert.match(openCodeCard, /40 всего \(30 входных, 10 выходных\)/); // Parent and child, with cache and reasoning.
   assert.doesNotMatch(openCodeCard, /учёт неполный/);
 
   const offline = run("offline", "opencode");
   assert.equal(offline.status, 0, offline.stderr);
   const partial = (await readdir(runs)).find(name => !afterOpenCode.includes(name));
   const partialCard = await readFile(join(runs, partial, "result.md"), "utf8");
-  assert.match(partialCard, /учёт неполный[^\n]*15\D+5\D+20\b/);
+  assert.match(partialCard, /учёт неполный — 20 всего \(15 входных, 5 выходных\)/);
 });
 
 test("Claude counts cached input and all models once", () => {
@@ -131,5 +144,47 @@ test("Claude counts cached input and all models once", () => {
   } });
   const { input, output, total, complete } = meter.result(true);
   assert.deepEqual([input, output, total, complete], [31, 10, 41, true]);
+});
+
+test("local cards capture the selected weights, host, runtime context and requested reasoning", {
+  skip: process.platform === "win32",
+}, async t => {
+  const temp = await mkdtemp(join(tmpdir(), "td-settings-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  await writeFile(join(temp, "opencode"), fakeOpenCode, { mode: 0o755 });
+  let alias = "served-name";
+  const server = createServer((req, res) => {
+    res.end(JSON.stringify(req.url === "/props" ? {
+      model_alias: alias, model_path: "/private/weights/demo-UD-Q4_K_XL.gguf",
+      default_generation_settings: { n_ctx: 12345, params: { reasoning_budget_tokens: 512 } },
+    } : {}));
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  const provider = {
+    settings: { baseURL: `http://127.0.0.1:${server.address().port}/v1` },
+    models: { demo: { modelID: "served-name", variants: [{ id: "high", body: { reasoning_budget_tokens: 2048 } }] } },
+  };
+  for (const match of [true, false]) {
+    if (!match) alias = "different-model";
+    const runs = join(temp, String(match));
+    await promisify(execFile)(process.execPath, [runner, "opencode", "local/demo#high", runs], {
+      env: { ...process.env, PATH: temp + delimiter + process.env.PATH,
+        FIXTURE_CONFIG: JSON.stringify([{ info: { providers: { local: provider } } }]) },
+    });
+    const [folder] = await readdir(runs);
+    const card = await readFile(join(runs, folder, "result.md"), "utf8");
+    assert.match(card, /CPU × \d+, RAM/);
+    assert.match(card, /профиль high, бюджет профиля 2048/);
+    assert.doesNotMatch(card, /\/private\/weights/);
+    if (match) {
+      assert.match(card, /UD-Q4_K_XL/);
+      assert.match(card, /токенах \| 12345/);
+      assert.match(card, /бюджет сервера по умолчанию 512/);
+    } else {
+      assert.match(card, /Квантизация весов \| нет данных/);
+      assert.match(card, /токенах \| нет данных/);
+    }
+  }
 });
 

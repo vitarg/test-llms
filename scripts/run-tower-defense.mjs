@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 import * as claude from "./benchmark-claude.mjs";
 import * as codex from "./benchmark-codex.mjs";
 import * as opencode from "./benchmark-opencode.mjs";
+import { localModelSettings } from "./local-model-settings.mjs";
+import { duration, timeRange } from "./run-time.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const adapters = new Map(Object.entries({ claude, codex, opencode }));
@@ -64,12 +66,14 @@ async function readMeter(adapter, path, exitOk, cwd) {
 }
 
 function writeCard(dir, template, fields) {
-  const rows = template.replace(/<!-- run:(\w+) -->/g, (_, key) => {
+  const rows = template.split("\n").filter(line =>
+    !Object.keys(fields).some(key => fields[key] == null && line.includes(`<!-- run:${key} -->`))
+  ).join("\n").replace(/<!-- run:(\w+) -->/g, (_, key) => {
     if (!(key in fields)) throw new Error(`Неизвестное поле карточки: ${key}`);
     return String(fields[key]).replaceAll("|", "\\|").replace(/[\r\n]+/g, " ");
   });
   const temporary = join(dir, "result.md.tmp");
-  writeFileSync(temporary, `# Карточка прогона Tower Defense\n\n${rows}\n`);
+  writeFileSync(temporary, `# ${fields.run}\n\n${rows}\n\n[Игра](game/) · [Промпт](prompt.md) · ${fields.source}\n`);
   renameSync(temporary, join(dir, "result.md"));
 }
 
@@ -80,7 +84,7 @@ async function main() {
 
   const prompt = readFileSync(join(root, "tower-defense-prompt-v1.md"), "utf8");
   const protocol = readFileSync(join(root, "tower-defense-protocol-v1.md"), "utf8");
-  const template = protocol.match(/^\| Что записать \| Значение \|\n(?:\|[^\n]*\|\n?)+/m)?.[0].trimEnd();
+  const template = protocol.match(/^\| Прогон \| Результат \|\n(?:\|[^\n]*\|\n?)+/m)?.[0].trimEnd();
   if (!template) throw new Error("В протоколе отсутствует шаблон карточки");
   const parent = resolve(directory ?? join(dirname(root), `${basename(root)}-runs`));
   mkdirSync(parent, { recursive: true });
@@ -91,11 +95,13 @@ async function main() {
   mkdirSync(game);
   writeFileSync(join(dir, "prompt.md"), prompt);
   const version = spawnSync(cli, ["--version"], { cwd: game, encoding: "utf8", timeout: 10000 });
+  const local = await localModelSettings(cli, model, game);
   const fields = {
-    run: `${model} · ${basename(dir)}`,
+    run: model,
     cli: `${cli} · ${version.stdout?.trim() || "версия неизвестна"}`,
-    clock: "ожидание", duration: "идёт прогон", tokens: "ожидание",
-    source: "[events.jsonl](events.jsonl)", folder: "[game/](game/)",
+    clock: timeRange(new Date()), status: "Идёт прогон", duration: null, tokens: null,
+    source: "[Журнал](events.jsonl)",
+    hardware: null, quantization: null, context: null, reasoning: null, ...local,
   };
   writeCard(dir, template, fields);
   console.log(`Карточка: ${join(dir, "result.md")}`);
@@ -113,12 +119,19 @@ async function main() {
     closeSync(out);
     closeSync(err);
   }
-  const seconds = ((performance.now() - start) / 1000).toFixed(3);
+  const elapsed = duration(performance.now() - start);
   const ended = new Date();
+  if (local && (local.context === "нет данных" || local.quantization === "нет данных")) {
+    const loaded = await localModelSettings(cli, model, game);
+    for (const key of ["context", "quantization"]) {
+      if (fields[key] === "нет данных" && loaded) fields[key] = loaded[key];
+    }
+  }
   const ok = exit.code === 0 && !exit.signal && !exit.launchError;
   const stopReason = exit.launchError || exit.signal || `код выхода ${exit.code}`;
-  fields.clock = `${started.toISOString()} / ${ended.toISOString()}`;
-  fields.duration = `${seconds} с / ${stopReason}`;
+  fields.clock = timeRange(started, ended);
+  fields.duration = elapsed;
+  fields.status = ok ? "Завершён" : stopReason;
   fields.tokens = "обработка журнала";
   writeCard(dir, template, fields);
   let usage;
@@ -134,17 +147,19 @@ async function main() {
     fields.source += " · [usage-source.json](usage-source.json)";
   }
   const reason = usage.error ? `${stopReason} · ${usage.error}` : stopReason;
-  fields.duration = `${seconds} с / ${reason}`;
+  fields.status = ok && !usage.error ? "Завершён" : reason;
   const counts = [usage.input, usage.output, usage.total];
+  const [input, output, total] = counts.map(n => n == null ? "нет данных" : n.toLocaleString("ru-RU"));
+  const breakdown = `${total} всего (${input} входных, ${output} выходных)`;
   if (usage.complete) {
-    fields.tokens = counts.join(" / ");
+    fields.tokens = breakdown;
   } else if (counts.some(n => n != null)) {
-    fields.tokens = `учёт неполный, зарегистрировано: ${counts.map(n => n ?? "нет данных").join(" / ")}`;
+    fields.tokens = `учёт неполный — ${breakdown}`;
   } else {
     fields.tokens = "нет данных";
   }
   writeCard(dir, template, fields);
-  console.log(`Время: ${seconds} с. Токены (вход / выход / всего): ${fields.tokens}. Остановка: ${reason}`);
+  console.log(`Время: ${elapsed}. Токены: ${fields.tokens}. Остановка: ${reason}`);
   if (!ok || usage.error) process.exitCode = 1;
 }
 
