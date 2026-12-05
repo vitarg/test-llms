@@ -32,6 +32,7 @@ jobs:
           mkdir -p pages-dist
           cp pages/index.html pages-dist/
           cp -R "$GAME/dist" pages-dist/astra
+          cp -R tower-defense-runs/qwen4-35b-a3b-xhigh/2026-12-04T20-38-05.268Z-opencode-qwen4-qwen4-35b-a3b-xhigh-D86Cm6/game/dist pages-dist/qwen4
       - uses: actions/upload-pages-artifact@v3
         with:
           path: pages-dist

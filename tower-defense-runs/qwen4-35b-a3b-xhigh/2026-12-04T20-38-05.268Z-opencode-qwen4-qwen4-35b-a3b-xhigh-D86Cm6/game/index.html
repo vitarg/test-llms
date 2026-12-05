@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Башни гор — защита аула</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <!-- Верхняя панель -->
+    <div id="topbar" class="panel">
+      <div class="tb-group">
+        <button id="btn-levels" class="icon-btn" title="Выбор уровня">☰</button>
+        <div class="tb-level">
+          <div id="tb-level-name">Уровень</div>
+          <div id="tb-level-sub">кампания</div>
+        </div>
+      </div>
+      <div class="tb-group tb-center">
+        <div class="tb-stat" title="Прочность аула">
+          <span class="tb-ico">🏰</span>
+          <div class="bar"><div id="aul-bar" class="bar-fill"></div></div>
+          <span id="aul-text" class="tb-num">20/20</span>
+        </div>
+        <div class="tb-stat" title="Казна">
+          <span class="tb-ico">🪙</span><span id="money-text" class="tb-num">0</span>
+        </div>
+        <div class="tb-stat" title="Волна">
+          <span class="tb-ico">🌊</span><span id="wave-text" class="tb-num">0/6</span>
+        </div>
+      </div>
+      <div class="tb-group">
+        <button id="btn-pause" class="icon-btn" title="Пауза (пробел)">⏸</button>
+        <button id="btn-speed" class="icon-btn" title="Скорость (F)">1×</button>
+        <button id="btn-sound" class="icon-btn" title="Звук (M)">🔊</button>
+        <button id="btn-help" class="icon-btn" title="Управление и правила">?</button>
+      </div>
+    </div>
+
+    <!-- Панель волны: превью и запуск -->
+    <div id="wave-panel" class="panel">
+      <div id="wave-title">Следующая волна</div>
+      <div id="wave-preview"></div>
+      <div id="wave-spawns"></div>
+      <button id="btn-start-wave">Начать волну</button>
+      <div id="wave-progress-wrap" class="hidden">
+        <div id="wave-progress-label">Волна идёт…</div>
+        <div class="bar"><div id="wave-progress" class="bar-fill wave"></div></div>
+      </div>
+    </div>
+
+    <!-- Панель постройки -->
+    <div id="buildbar" class="panel">
+      <div class="build-hint">Выберите башню и кликните по свободному месту близ дороги</div>
+      <div id="build-cards"></div>
+    </div>
+
+    <!-- Панель выбранной башни -->
+    <div id="tower-panel" class="panel hidden">
+      <div id="tp-head">
+        <span id="tp-name">Башня</span>
+        <span id="tp-level" class="lvl">ур. 1</span>
+      </div>
+      <div id="tp-stats"></div>
+      <div id="tp-upgrade"></div>
+      <div class="tp-buttons">
+        <button id="tp-sell">Продать</button>
+        <button id="tp-close">✕</button>
+      </div>
+    </div>
+
+    <!-- Подсказки -->
+    <div id="toasts"></div>
+
+    <!-- Подсказка управления внизу -->
+    <div id="controls-hint">
+      ЛКМ — выбрать/построить · ПКМ — вращение · колесо — зум · WASD — камера ·
+      Q/E — поворот · 1–3 — башни · Пробел — пауза · Esc — отмена
+    </div>
+
+    <!-- Всплывающий текст над аулом/картой -->
+    <div id="floaters"></div>
+    <div id="damage-vignette"></div>
+
+    <!-- Модальные окна -->
+    <div id="modal-root" class="hidden">
+      <div id="modal-box" class="panel">
+        <div id="modal-title"></div>
+        <div id="modal-body"></div>
+        <div id="modal-buttons"></div>
+      </div>
+    </div>
+
+    <div id="loading"><div class="spin"></div><div>Собираем горы…</div></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
