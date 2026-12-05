@@ -1,0 +1,85 @@
+import { execFileSync } from "node:child_process";
+import { access, cp, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { basename, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { renderCatalog } from "./render-catalog.mjs";
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const pages = join(root, "pages");
+const output = join(root, "pages-dist");
+const runs = JSON.parse(await readFile(join(pages, "runs.json"), "utf8"));
+const template = await readFile(join(pages, "index.html"), "utf8");
+
+function isChildPath(path, folder) {
+  return typeof path === "string" && path.startsWith(folder + "/")
+    && path.split("/").every(part => /^[\w.-]+$/.test(part) && part !== "." && part !== "..");
+}
+
+const slugs = new Set(["media"]);
+for (const run of runs) {
+  if (typeof run.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(run.slug) || slugs.has(run.slug)) {
+    throw new Error(`Invalid or duplicate catalog slug: ${run.slug}`);
+  }
+  slugs.add(run.slug);
+  if (!["cloud", "local"].includes(run.execution) || !Number.isFinite(Date.parse(run.startedAt))
+    || ![run.title, run.model].every(value => typeof value === "string" && value.trim())) {
+    throw new Error(`Missing model, game title, start date or execution type: ${run.slug}`);
+  }
+  for (const key of ["durationSeconds", "totalTokens"]) {
+    if (run[key] != null && (!Number.isFinite(run[key]) || run[key] < 0)) {
+      throw new Error(`Invalid ${key}: ${run.slug}`);
+    }
+  }
+  if (!run.title?.trim() || !run.model?.trim() || !["cloud", "local"].includes(run.execution)
+      || !Number.isFinite(Date.parse(run.startedAt))) {
+    throw new Error(`Invalid game title, model, execution or date: ${run.slug}`);
+  }
+  if ([run.durationSeconds, run.totalTokens].some(n => n !== null && (!Number.isFinite(n) || n < 0))) {
+    throw new Error(`Invalid metrics for ${run.slug}. Use null for unknown values.`);
+  }
+  if (!isChildPath(run.runDir, "tower-defense-runs") || ![null, "vite", "dist"].includes(run.publish)) {
+    throw new Error(`Invalid run directory or publication mode: ${run.slug}`);
+  }
+  await access(join(root, run.runDir, "result.md"));
+  if (run.preview != null) {
+    if (!isChildPath(run.preview, "media")) throw new Error(`Invalid preview path: ${run.preview}`);
+    await access(join(pages, run.preview));
+  }
+}
+
+async function publishGame(run, destination) {
+  const game = join(root, run.runDir, "game");
+  if (run.publish === "dist") {
+    await access(join(game, "dist", "index.html"));
+    await cp(join(game, "dist"), destination, { recursive: true });
+    return;
+  }
+  const scratch = await mkdtemp(join(tmpdir(), "td-vite-"));
+  try {
+    await cp(game, scratch, { recursive: true, filter: path => !["node_modules", "dist"].includes(basename(path)) });
+    const options = { cwd: scratch, stdio: "inherit" };
+    execFileSync("npm", ["ci", "--no-audit", "--no-fund"], options);
+    execFileSync("npm", ["run", "build", "--", "--base", "./"], options);
+    await access(join(scratch, "dist", "index.html"));
+    await cp(join(scratch, "dist"), destination, { recursive: true });
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
+}
+
+// Keep the previous preview available if any game fails to build.
+const staging = await mkdtemp(join(root, ".pages-build-"));
+try {
+  for (const file of ["styles.css", "catalog.js", "media"]) {
+    await cp(join(pages, file), join(staging, file), { recursive: true });
+  }
+  await writeFile(join(staging, "index.html"), renderCatalog(template, runs));
+  for (const run of runs) {
+    if (run.publish !== null) await publishGame(run, join(staging, run.slug));
+  }
+  await rm(output, { recursive: true, force: true });
+  await rename(staging, output);
+} finally {
+  await rm(staging, { recursive: true, force: true });
+}

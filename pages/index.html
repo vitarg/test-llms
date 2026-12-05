@@ -1,32 +1,55 @@
 <!doctype html>
 <html lang="ru">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tower Defense — тест моделей</title>
-<style>
-  :root { color-scheme: dark; font: 110%/1.6 system-ui, sans-serif; background: #142222; color: #eef4ed }
-  body { max-width: 46rem; margin: auto; padding: 8vh 6vw }
-  h1, h2 { line-height: 1.15; text-wrap: balance }
-  h1 { font-size: clamp(2.2rem, 6vw, 4rem); margin: 0 }
-  section { border-block: 1px solid #526460; padding: 1rem 0 2rem; margin: 2rem 0 }
-  a { color: #9de3cf; text-underline-offset: .2em }
-  .play { display: inline-block; background: #9de3cf; color: #10251c; font-weight: 650; padding: .55rem 1rem; border-radius: .4rem; margin-right: 1rem }
-</style>
-<main>
-  <h1>Tower Defense за один промпт</h1>
-  <p>Каждая модель получает одно задание — создать браузерную 3D-игру о защите горного поселения с кампанией из трёх уровней.</p>
-  <section>
-    <h2>Стражи гор</h2>
-    <p>GPT-6.2 Astra · medium<br>26 мин 41 с · 11 474 662 токена</p>
-    <a class="play" href="./astra/">Играть в браузере</a>
-    <a href="https://github.com/vitarg/test-llms/blob/main/tower-defense-runs/gpt-6.2-astra-medium/2026-12-04T19-39-15.211Z-codex-gpt-6.2-astra-gsZO3J/result.md">Карточка прогона</a>
-  </section>
-  <section>
-    <h2>Башни гор — защита аула</h2>
-    <p>Qwen4 35B-A3B · xhigh · локальная модель<br>2 ч 24 мин 42 с · 7 563 752 токена</p>
-    <a class="play" href="./qwen4/">Играть в браузере</a>
-    <a href="https://github.com/vitarg/test-llms/blob/main/tower-defense-runs/qwen4-35b-a3b-xhigh/2026-12-04T20-38-05.268Z-opencode-qwen4-qwen4-35b-a3b-xhigh-D86Cm6/result.md">Карточка прогона</a>
-  </section>
-  <nav aria-label="Условия теста"><a href="https://github.com/vitarg/test-llms/blob/main/tower-defense-prompt-v1.md">Промпт</a> · <a href="https://github.com/vitarg/test-llms/blob/main/tower-defense-protocol-v1.md">Протокол тестирования</a></nav>
-</main>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11201d">
+  <meta name="description" content="Браузерные Tower Defense, созданные разными моделями по одному промпту. Сыграйте в каждую игру и сравните результаты прогонов.">
+  <title>Tower Defense за один промпт · test-llms</title>
+  <link rel="icon" href="./media/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./media/fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./catalog.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="./" aria-label="test-llms — главная"><img src="./media/mark.svg" width="32" height="32" alt="">test-llms</a>
+      <nav class="resources" aria-label="Материалы теста">
+        <a href="https://github.com/vitarg/test-llms/blob/main/tower-defense-prompt-v1.md">Промпт <span>v1</span></a>
+        <a href="https://github.com/vitarg/test-llms/blob/main/tower-defense-protocol-v1.md">Протокол</a>
+        <a class="repo" href="https://github.com/vitarg/test-llms">GitHub <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M4.5 4H12v7.5"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <header class="intro">
+      <h1 lang="en">Tower Defense</h1>
+      <p>Один промпт для всех моделей — создать браузерную 3D-игру о защите горного поселения с кампанией из трёх уровней.</p>
+    </header>
+    <section aria-label="Игры моделей">
+      <div class="toolbar" id="controls" hidden>
+        <fieldset class="filters">
+          <legend class="sr-only">Тип модели</legend>
+          <label><input type="radio" name="type" value="all" checked><span>Все <small><!-- count:all --></small></span></label>
+          <label><input type="radio" name="type" value="cloud"><span>Облачные <small><!-- count:cloud --></small></span></label>
+          <label><input type="radio" name="type" value="local"><span>Локальные <small><!-- count:local --></small></span></label>
+        </fieldset>
+        <label class="sorting">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 5.5h11M3 10h8M3 14.5h5m8-5v7m-2.5-2.5L16 16.5l2.5-2.5"/></svg>
+          <span class="sr-only">Сортировка</span>
+          <select id="sort">
+            <option value="recent">Сначала новые</option>
+            <option value="duration">Меньше времени</option>
+            <option value="tokens">Меньше токенов</option>
+          </select>
+          <svg class="chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>
+        </label>
+      </div>
+      <p class="sr-only" aria-live="polite" id="count"></p>
+      <div class="gallery" id="gallery"><!-- entries --></div>
+      <p class="empty" id="empty" hidden>Для этого фильтра пока нет прогонов. <button id="reset" type="button">Показать все</button></p>
+    </section>
+  </main>
+</body>
 </html>

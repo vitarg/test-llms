@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "pages-dist/qwen4/index.html"
+        ],
+        "createdAt": "2026-12-05T07:59:42.178Z",
+        "reason": "Maintainer tooling: this published game is a byte-identical benchmark artifact. The original Qwen output uses an 11px controls hint; preserving it allows fair comparison."
+      }
+    ]
+  }
+}
