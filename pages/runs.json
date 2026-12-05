@@ -1,25 +1,12 @@
 [
   {
-    "slug": "astra",
-    "title": "Стражи гор",
-    "model": "GPT-6.2 Astra",
-    "effort": "medium",
-    "execution": "cloud",
-    "startedAt": "2026-12-04T19:39:15.230Z",
-    "durationSeconds": 1601.461,
-    "totalTokens": 11474662,
-    "runDir": "tower-defense-runs/gpt-6.2-astra-medium/2026-12-04T19-39-15.211Z-codex-gpt-6.2-astra-gsZO3J",
-    "preview": "media/astra.webp",
-    "alt": "Каменные башни вдоль дороги, деревянный мост через бирюзовую реку и аул среди угловатых гор",
-    "publish": "vite"
-  },
-  {
     "slug": "qwen4",
     "title": "Башни гор — защита аула",
     "model": "Qwen4 35B-A3B",
     "effort": "xhigh",
     "quantization": "UD-Q4_K_XL",
     "execution": "local",
+    "hardware": "Apple M2 Max · 96 ГиБ",
     "startedAt": "2026-12-04T20:38:05.472Z",
     "durationSeconds": 8682.395,
     "totalTokens": 7563752,

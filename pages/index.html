@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11201d">
-  <meta name="description" content="Браузерные Tower Defense, созданные разными моделями по одному промпту. Сыграйте в каждую игру и сравните результаты прогонов.">
-  <title>Tower Defense за один промпт · test-llms</title>
+  <meta name="description" content="Игры Tower Defense, созданные локальными языковыми моделями по одному промпту. Сыграйте в браузере и посмотрите, на каком железе получен каждый результат.">
+  <title>Tower Defense от локальных моделей · test-llms</title>
   <link rel="icon" href="./media/mark.svg" type="image/svg+xml">
   <link rel="preload" href="./media/fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
@@ -25,17 +25,12 @@
   <main class="wrap">
     <header class="intro">
       <h1 lang="en">Tower Defense</h1>
-      <p>Один промпт для всех моделей — создать браузерную 3D-игру о защите горного поселения с кампанией из трёх уровней.</p>
+      <p>Что может сделать языковая модель на ноутбуке? У всех локальных моделей одно задание — создать браузерную 3D-игру о защите горного поселения с тремя уровнями.</p>
     </header>
-    <section aria-label="Игры моделей">
-      <div class="toolbar" id="controls" hidden>
-        <fieldset class="filters">
-          <legend class="sr-only">Тип модели</legend>
-          <label><input type="radio" name="type" value="all" checked><span>Все <small><!-- count:all --></small></span></label>
-          <label><input type="radio" name="type" value="cloud"><span>Облачные <small><!-- count:cloud --></small></span></label>
-          <label><input type="radio" name="type" value="local"><span>Локальные <small><!-- count:local --></small></span></label>
-        </fieldset>
-        <label class="sorting">
+    <section aria-labelledby="gallery-title">
+      <div class="toolbar">
+        <h2 id="gallery-title">Локальные прогоны <span><!-- run-count --></span></h2>
+        <label class="sorting" hidden>
           <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 5.5h11M3 10h8M3 14.5h5m8-5v7m-2.5-2.5L16 16.5l2.5-2.5"/></svg>
           <span class="sr-only">Сортировка</span>
           <select id="sort">
@@ -46,9 +41,7 @@
           <svg class="chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>
         </label>
       </div>
-      <p class="sr-only" aria-live="polite" id="count"></p>
       <div class="gallery" id="gallery"><!-- entries --></div>
-      <p class="empty" id="empty" hidden>Для этого фильтра пока нет прогонов. <button id="reset" type="button">Показать все</button></p>
     </section>
   </main>
 </body>

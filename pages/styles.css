@@ -30,12 +30,11 @@
 [hidden] { display: none !important }
 body { margin: 0 }
 a { color: inherit; text-decoration: none }
-button, select, input { font: inherit }
-button, select { cursor: pointer }
+select { font: inherit; cursor: pointer }
 svg { display: block }
 ::selection { color: var(--paper); background: var(--mint) }
 :focus-visible { outline: 3px solid var(--mint); outline-offset: 4px }
-.sr-only, .filters input {
+.sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -46,7 +45,7 @@ svg { display: block }
 }
 .wrap { width: min(81rem, 92%); margin-inline: auto }
 .masthead { border-bottom: 1px solid var(--line) }
-.masthead-inner, .resources, .wordmark, .repo, .filters, .sorting, .model-line, .entry-foot, .details, .play {
+.masthead-inner, .resources, .wordmark, .repo, .sorting, .model-line, .entry-foot, .details, .play {
   display: flex;
   align-items: center;
 }
@@ -66,7 +65,7 @@ svg { display: block }
   gap: 2rem;
   padding-block: clamp(2.4rem, 4vw, 4rem) clamp(2rem, 3.2vw, 3rem);
 }
-h1, h2, p, fieldset, dl, dd { margin: 0 }
+h1, h2, h3, p, dl, dd { margin: 0 }
 h1 {
   font: 570 clamp(4.2rem, 7.7vw, 6rem)/1.04 var(--display);
   letter-spacing: -.035em;
@@ -74,17 +73,8 @@ h1 {
 }
 .intro p { max-width: 28rem; padding-bottom: .15rem; color: var(--muted); font-size: clamp(1rem, 1.23vw, 1.12rem); text-wrap: pretty }
 .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-block: 1px solid var(--line); padding-block: .65rem }
-.filters { padding: 0; min-width: 0; border: 0; gap: .25rem; flex-wrap: wrap }
-.filters label { cursor: pointer; position: relative }
-.filters label > span {
-  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  min-height: 2.35rem; padding: .3rem .88rem; border-radius: .32rem;
-  color: var(--muted); font-size: .88rem; font-weight: 550; white-space: nowrap;
-}
-.filters small { font-size: .76rem; font-variant-numeric: tabular-nums; font-weight: 450 }
-.filters label:hover > span { background: #20342c; color: var(--ink) }
-.filters input:checked + span { background: var(--ink); color: #15291f }
-.filters input:focus-visible + span { outline: 3px solid var(--mint); outline-offset: 3px }
+.toolbar h2 { font-size: 1rem; font-weight: 620 }
+.toolbar h2 span { margin-left: .35rem; color: var(--muted); font-weight: 450; font-variant-numeric: tabular-nums }
 .sorting { position: relative; color: var(--muted) }
 .sorting > svg { position: absolute; pointer-events: none; left: .65rem }
 .sorting .chevron { left: auto; right: .6rem; width: .75rem }
@@ -121,11 +111,9 @@ h1 {
   a.cover:hover .scene { transform: scale(1.025) }
 }
 .entry-body { padding-top: 1.05rem; flex: 1; display: flex; flex-direction: column }
-.model-line { justify-content: space-between; gap: .8rem; flex-wrap: wrap }
-h2 { font-size: clamp(1.35rem, 2.2vw, 1.87rem); line-height: 1.2; font-weight: 620; letter-spacing: -.032em; overflow-wrap: anywhere }
-.type { color: var(--muted); font-size: .75rem; font-weight: 550; display: inline-flex; align-items: center; gap: .4rem }
-.type::before { content: ""; width: .5rem; height: .5rem; border: 1.5px solid var(--mint); border-radius: 50% }
-.type-local::before { border-radius: 1px; background: var(--mint) }
+.model-line { justify-content: space-between; align-items: baseline; gap: .25rem .8rem; flex-wrap: wrap }
+.model-line h3 { font-size: clamp(1.35rem, 2.2vw, 1.87rem); line-height: 1.2; font-weight: 620; letter-spacing: -.032em; overflow-wrap: anywhere }
+.hardware { color: var(--muted); font-size: .875rem }
 .meta { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .6rem; color: var(--muted); font-size: .82rem; padding-top: .32rem }
 .meta b { color: var(--ink); font-weight: 540 }
 .meta > * + *::before { content: "·"; padding-right: .6rem }
@@ -136,7 +124,16 @@ h2 { font-size: clamp(1.35rem, 2.2vw, 1.87rem); line-height: 1.2; font-weight: 6
 .details { justify-self: start; color: var(--mint); gap: .25rem; font-size: .84rem; padding-block: .15rem }
 .details svg { width: .84rem; height: .84rem }
 .empty { color: var(--muted); padding: 1.5rem 0 }
-.empty button { color: var(--mint); background: none; border: 0; text-decoration: underline; text-underline-offset: .2em }
+
+@media (min-width: 42.01rem) {
+  .entry:only-child {
+    grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 2rem); align-items: center; padding-bottom: 1.5rem;
+  }
+  .entry:only-child .entry-body { padding: 0 }
+  .entry:only-child .entry-foot { display: flex; flex-wrap: wrap; gap: 1rem 2rem; padding-bottom: 0 }
+  .entry:only-child .stats { flex: 1 1 14rem }
+}
 
 @media (min-width: 42.01rem) and (max-width: 60rem) {
   h1 { font-size: clamp(3.25rem, 6.8vw, 4.1rem); white-space: nowrap }
@@ -157,22 +154,13 @@ h2 { font-size: clamp(1.35rem, 2.2vw, 1.87rem); line-height: 1.2; font-weight: 6
   h1 { font-size: clamp(3.1rem, 13vw, 4.5rem) }
   .intro p { font-size: .96rem; max-width: 36rem }
   .toolbar { flex-wrap: wrap; gap: .25rem; padding-block: .45rem }
-  .filters { gap: .1rem }
-  .filters label > span { padding-inline: .6rem; gap: .3rem; font-size: .82rem }
   .sorting { margin-left: auto }
   .gallery { grid-template-columns: minmax(0, 1fr); margin: 1rem 0 2.5rem; row-gap: 1.6rem }
   .cover-caption { padding: 1rem }
   .entry-foot { padding: 1rem 0 }
   .play { min-height: 2.5rem }
 }
-@media (max-width: 30rem) {
-  .sorting select { width: 2.65rem; height: 2.65rem; padding: 0; color: transparent }
-  .sorting select:hover { color: transparent }
-  .sorting > svg { left: .72rem; width: 1.25rem; height: 1.25rem }
-  .sorting .chevron { display: none }
-}
 @media (max-width: 22.5rem) {
   .wrap { width: calc(100% - 1.5rem) }
   .resources { gap: .55rem }
-  .filters label:not(:first-of-type) small { display: none }
 }

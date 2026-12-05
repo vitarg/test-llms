@@ -24,11 +24,11 @@ function entry(run, index) {
     : `<div class="cover">${picture}${caption}</div>`;
   const cardUrl = "https://github.com/vitarg/test-llms/blob/main/" +
     run.runDir.split("/").map(encodeURIComponent).join("/") + "/result.md";
-  return `<article class="entry" data-type="${escape(run.execution)}" data-start="${Date.parse(run.startedAt)}"
+  return `<article class="entry" data-start="${Date.parse(run.startedAt)}"
       data-duration="${run.durationSeconds ?? ""}" data-tokens="${run.totalTokens ?? ""}">
     ${cover}
     <div class="entry-body">
-      <div class="model-line"><h2>${model}</h2><span class="type type-${escape(run.execution)}">${run.execution === "local" ? "Локальная" : "Облачная"}</span></div>
+      <div class="model-line"><h3>${model}</h3>${run.hardware ? `<span class="hardware"><span class="sr-only">Оборудование: </span>${escape(run.hardware)}</span>` : ""}</div>
       <p class="meta">${run.effort ? `<span>Рассуждение <b>${escape(run.effort)}</b></span>` : ""}
         ${run.quantization ? `<span title="Квантизация весов"><span class="sr-only">Квантизация </span>${escape(run.quantization)}</span>` : ""}
         <time datetime="${escape(run.startedAt)}">${date.format(new Date(run.startedAt))}</time></p>
@@ -46,7 +46,5 @@ function entry(run, index) {
 export function renderCatalog(template, runs) {
   const ordered = [...runs].sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
   const entries = ordered.length ? ordered.map(entry).join("\n") : '<p class="empty">Пока нет опубликованных прогонов.</p>';
-  return template.replace(/<!-- count:(all|cloud|local) -->/g, (_, type) =>
-    String(type === "all" ? runs.length : runs.filter(run => run.execution === type).length)
-  ).replace("<!-- entries -->", () => entries);
+  return template.replace("<!-- run-count -->", String(runs.length)).replace("<!-- entries -->", () => entries);
 }

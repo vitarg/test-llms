@@ -22,18 +22,10 @@ for (const run of runs) {
     throw new Error(`Invalid or duplicate catalog slug: ${run.slug}`);
   }
   slugs.add(run.slug);
-  if (!["cloud", "local"].includes(run.execution) || !Number.isFinite(Date.parse(run.startedAt))
+  if (run.execution !== "local") throw new Error(`The catalog accepts local runs only: ${run.slug}`);
+  if (!Number.isFinite(Date.parse(run.startedAt))
     || ![run.title, run.model].every(value => typeof value === "string" && value.trim())) {
-    throw new Error(`Missing model, game title, start date or execution type: ${run.slug}`);
-  }
-  for (const key of ["durationSeconds", "totalTokens"]) {
-    if (run[key] != null && (!Number.isFinite(run[key]) || run[key] < 0)) {
-      throw new Error(`Invalid ${key}: ${run.slug}`);
-    }
-  }
-  if (!run.title?.trim() || !run.model?.trim() || !["cloud", "local"].includes(run.execution)
-      || !Number.isFinite(Date.parse(run.startedAt))) {
-    throw new Error(`Invalid game title, model, execution or date: ${run.slug}`);
+    throw new Error(`Missing model, game title or start date: ${run.slug}`);
   }
   if ([run.durationSeconds, run.totalTokens].some(n => n !== null && (!Number.isFinite(n) || n < 0))) {
     throw new Error(`Invalid metrics for ${run.slug}. Use null for unknown values.`);
