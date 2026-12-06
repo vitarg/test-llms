@@ -39,6 +39,9 @@ for (const run of runs) {
   if (run.launchError != null && (!run.publish || typeof run.launchError !== "string" || !run.launchError.trim())) {
     throw new Error(`A launch error for ${run.slug} requires a published build and a description.`);
   }
+  if (run.failureReason != null && (run.publish || typeof run.failureReason !== "string" || !run.failureReason.trim())) {
+    throw new Error(`A failed run without a build requires publish: null and a reason: ${run.slug}`);
+  }
   await access(join(root, run.runDir, "result.md"));
   if (run.preview != null) {
     if (!isChildPath(run.preview, "media")) throw new Error(`Invalid preview path: ${run.preview}`);

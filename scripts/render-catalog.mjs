@@ -19,7 +19,8 @@ function entry(run, index) {
     : `<span class="no-preview">${escape(run.previewNote ?? "Снимок недоступен")}</span>`;
   const tokens = run.totalTokens ?? run.minimumTokens;
   const action = run.launchError ? "Открыть сборку" : "Играть";
-  const note = run.launchError || (run.preview && run.previewNote);
+  const failure = run.launchError || run.failureReason;
+  const note = failure || (run.preview && run.previewNote);
   const caption = `<span class="cover-caption"><span class="game-name">${title}</span>
     ${run.publish ? `<span class="play">${run.launchError ? "" : play}${action}</span>` : '<span class="unavailable">Без сборки</span>'}</span>`;
   const cover = run.publish
@@ -29,7 +30,10 @@ function entry(run, index) {
     run.runDir.split("/").map(encodeURIComponent).join("/") + "/result.md";
   return `<article class="entry" data-start="${Date.parse(run.startedAt)}"
       data-duration="${run.durationSeconds ?? ""}" data-tokens="${run.totalTokens ?? ""}">
-    ${cover}
+    <div class="cover-wrap">
+      ${failure ? '<span class="failure-label">Неудачный прогон</span>' : ""}
+      ${cover}
+    </div>
     <div class="entry-body">
       <div class="model-line"><h3>${model}</h3>${run.hardware ? `<span class="hardware"><span class="sr-only">Оборудование: </span>${escape(run.hardware)}</span>` : ""}</div>
       <p class="meta">${note ? `<span><b>${escape(note)}</b></span>` : ""}

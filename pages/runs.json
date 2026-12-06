@@ -31,7 +31,7 @@
     "runDir": "tower-defense-runs/inkling-2-mini-xhigh/2026-12-05T09-20-49.836Z-opencode-inkling-inkling-2-mini-xhigh-PPJewG",
     "preview": "media/inkling-2-mini.webp",
     "alt": "Меню «Горного рубежа» в режиме разработки. Поверх стартового экрана открыто окно «Кампания» с пустым списком уровней.",
-    "previewNote": "Тайм-аут OpenCode",
+    "failureReason": "OpenCode остановился по тайм-ауту до завершения игры",
     "publish": null
   },
   {
