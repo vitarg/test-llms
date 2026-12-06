@@ -1,0 +1,13 @@
+{
+  "name": "chechen-towers",
+  "version": "1.0.0",
+  "description": "3D Tower Defense game set in 19th century Chechnya",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "npx serve",
+    "serve": "npx serve"
+  },
+  "dependencies": {
+    "three": "^0.169.0"
+  }
+}

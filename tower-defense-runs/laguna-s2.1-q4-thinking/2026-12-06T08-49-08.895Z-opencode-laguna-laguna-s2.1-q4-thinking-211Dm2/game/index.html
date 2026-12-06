@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Горы Чечни — 3D Tower Defense</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="threeCanvas"></canvas>
+
+        <!-- Loading screen -->
+        <div id="loadingScreen" class="loading-screen">
+            <div class="loading-content">
+                <div class="loading-title">Горы Чечни</div>
+                <div class="loading-subtitle">Демонстрация загрузки моделей...</div>
+                <div class="loading-bar-container">
+                    <div class="loading-bar" id="loadingBar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main menu overlay -->
+        <div id="mainMenu" class="menu-overlay">
+            <div class="menu-content">
+                <h1 class="menu-title">ГОРЫ ЧЕЧНИ</h1>
+                <div class="menu-subtitle">XIX век • Защита горных поселений</div>
+
+                <div class="menu-buttons">
+                    <button id="btnCampaign" class="menu-btn primary">Кампания</button>
+                    <button id="btnLevelSelect" class="menu-btn">Выбор уровня</button>
+                    <button id="btnSettings" class="menu-btn">Настройки</button>
+                    <button id="btnInstructions" class="menu-btn">Описание боя</button>
+                </div>
+
+                <div class="menu-footer">
+                    <div class="version">v1.0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Campaign menu -->
+        <div id="campaignMenu" class="menu-overlay hidden">
+            <div class="menu-content">
+                <h2 class="menu-title">Кампания</h2>
+
+                <div class="level-list" id="levelList">
+                    <!-- Dynamically populated -->
+                </div>
+
+                <button id="btnBackToMain" class="menu-btn small">← Назад</button>
+            </div>
+        </div>
+
+        <!-- Level select menu -->
+        <div id="levelSelectMenu" class="menu-overlay hidden">
+            <div class="menu-content">
+                <h2 class="menu-title">Выбор уровня</h2>
+
+                <div class="level-list" id="levelSelectList">
+                    <!-- Dynamically populated -->
+                </div>
+
+                <button id="btnBackToMain2" class="menu-btn small">← Назад</button>
+            </div>
+        </div>
+
+        <!-- Instructions overlay -->
+        <div id="instructionsMenu" class="menu-overlay hidden">
+            <div class="menu-content instructions-content">
+                <h2 class="menu-title">Описание боя</h2>
+                <div class="instructions-text">
+                    <p><strong>Цель:</strong> Защитите поселение от вражеских отрядов,
+                        не допустив его уничтожения.</p>
+
+                    <h3>Управление</h3>
+                    <ul>
+                        <li><strong>Камера:</strong> Колёсик мыши — приближение/удаление.
+                            Правая кнопка мыши — панорамирование. Средняя кнопка — вращение.</li>
+                        <li><strong>Постройка башни:</strong> Выберите тип башни в панели,
+                            затем кликните по месту для строительства. Зелёный индикатор — можно строить.</li>
+                        <li><strong>Улучшение:</strong> Кликните по уже построенной башне,
+                            чтобы улучшить её или передвинуть.</li>
+                        <li><strong>Волны:</strong> Нажмите «Запустить волну», чтобы начать
+                            наступление. Враги приходят из отмеченных точек.</li>
+                        <li><strong>Пауза:</strong> Пробел — пауза. На паузе можно строить и улучшать.</li>
+                    </ul>
+
+                    <h3>Типы башень</h3>
+                    <ul>
+                        <li><strong>С куклечей (Муром):</strong> Быстрая стрельба, умеренный урон.
+                            Хороша против пехоты.</li>
+                        <li><strong>Арбалетня:</strong> Медленная, но мощная стрельба с пробиванием
+                            брони. Хороша против кавалерии.</li>
+                        <li><strong>Катапульта:</strong> Медленные броски с разбросом.
+                            Хороша против сгруппированных врагов.</li>
+                    </ul>
+
+                    <h3>Экономика</h3>
+                    <ul>
+                        <li>За каждого убитого врага вы получаете золото.</li>
+                        <li>После каждой пройденной волны — её награда.</li>
+                        <li>Между волнами можно строить и улучшать башни.</li>
+                    </ul>
+                </div>
+
+                <button id="btnBackToMain3" class="menu-btn small">← Назад</button>
+            </div>
+        </div>
+
+        <!-- Settings menu -->
+        <div id="settingsMenu" class="menu-overlay hidden">
+            <div class="menu-content">
+                <h2 class="menu-title">Настройки</h2>
+
+                <div class="settings-list">
+                    <div class="setting-item">
+                        <label>Звук</label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="toggleSound" checked>
+                            <label for="toggleSound" class="toggle-label"></label>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <label>Музыка</label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="toggleMusic" checked>
+                            <label for="toggleMusic" class="toggle-label"></label>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <label>Объём звука</label>
+                        <input type="range" id="volumeSlider" min="0" max="100" value="70">
+                    </div>
+                    <div class="setting-item">
+                        <label>Чувствительность камеры</label>
+                        <input type="range" id="cameraSensitivity" min="10" max="100" value="50">
+                    </div>
+                </div>
+
+                <button id="btnBackToMain4" class="menu-btn small">← Назад</button>
+            </div>
+        </div>
+
+        <!-- HUD during gameplay -->
+        <div id="hud" class="hud hidden">
+            <!-- Top bar -->
+            <div class="hud-top">
+                <div class="hud-item">
+                    <span class="hud-label">Золото:</span>
+                    <span class="hud-value" id="goldDisplay">150</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Прочность поселения:</span>
+                    <div class="health-bar-container">
+                        <div class="health-bar" id="healthBar">
+                            <div class="health-bar-fill" id="healthBarFill"></div>
+                        </div>
+                        <span class="hud-value" id="healthDisplay">100/100</span>
+                    </div>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Волна:</span>
+                    <span class="hud-value" id="waveDisplay">0/5</span>
+                </div>
+            </div>
+
+            <!-- Bottom bar -->
+            <div class="hud-bottom">
+                <div class="tower-palette" id="towerPalette">
+                    <div class="tower-btn" data-tower="arrow" id="towerBtnArrow">
+                        <div class="tower-btn-icon">🏹</div>
+                        <div class="tower-btn-name">Муром</div>
+                        <div class="tower-btn-cost">50</div>
+                    </div>
+                    <div class="tower-btn" data-tower="crossbow" id="towerBtnCrossbow">
+                        <div class="tower-btn-icon">⛏</div>
+                        <div class="tower-btn-name">Арбалетня</div>
+                        <div class="tower-btn-cost">75</div>
+                    </div>
+                    <div class="tower-btn" data-tower="catapult" id="towerBtnCatapult">
+                        <div class="tower-btn-icon">🪨</div>
+                        <div class="tower-btn-name">Катапульта</div>
+                        <div class="tower-btn-cost">100</div>
+                    </div>
+                </div>
+
+                <div class="hud-controls">
+                    <button id="btnPause" class="hud-btn">⏸ Пауза</button>
+                    <button id="btnWave" class="hud-btn primary" id="btnStartWave">Запустить волну</button>
+                    <button id="btnSpeed" class="hud-btn">Скорость 1x</button>
+                </div>
+            </div>
+
+            <!-- Tower info panel -->
+            <div class="tower-info-panel hidden" id="towerInfoPanel">
+                <div class="tower-info-content">
+                    <div class="tower-info-title" id="towerInfoTitle">Муром</div>
+                    <div class="tower-info-stats" id="towerInfoStats">
+                        <div class="stat-row">
+                            <span>Урон:</span><span id="towerInfoDamage">15</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Дальность:</span><span id="towerInfoRange">8</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Скорость:</span><span id="towerInfoSpeed">1.2/сек</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Уровень:</span><span id="towerInfoLevel">1/3</span>
+                        </div>
+                    </div>
+                    <div class="tower-info-actions">
+                        <button class="hud-btn small" id="btnUpgradeTower">Улучшить</button>
+                        <button class="hud-btn small" id="btnSellTower">Продать</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wave preview panel -->
+        <div id="wavePreview" class="wave-preview hidden">
+            <div class="wave-preview-content">
+                <div class="wave-preview-title" id="wavePreviewTitle">Волна 1</div>
+                <div class="wave-preview-enemies" id="wavePreviewEnemies">
+                    <!-- Dynamically populated -->
+                </div>
+                <button class="hud-btn small" id="btnCloseWavePreview">Закрыть</button>
+            </div>
+        </div>
+
+        <!-- Message overlay -->
+        <div id="messageOverlay" class="message-overlay hidden">
+            <div class="message-content">
+                <div class="message-title" id="messageTitle"></div>
+                <div class="message-text" id="messageText"></div>
+                <button class="menu-btn small" id="btnMessageOk">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

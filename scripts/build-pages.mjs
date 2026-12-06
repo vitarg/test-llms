@@ -33,7 +33,7 @@ for (const run of runs) {
   if (run.minimumTokens != null && (run.totalTokens !== null || !Number.isSafeInteger(run.minimumTokens) || run.minimumTokens < 0)) {
     throw new Error(`A partial token count for ${run.slug} requires a nonnegative integer and totalTokens: null.`);
   }
-  if (!isChildPath(run.runDir, "tower-defense-runs") || ![null, "vite", "dist"].includes(run.publish)) {
+  if (!isChildPath(run.runDir, "tower-defense-runs") || ![null, "vite", "dist", "static"].includes(run.publish)) {
     throw new Error(`Invalid run directory or publication mode: ${run.slug}`);
   }
   if (run.launchError != null && (!run.publish || typeof run.launchError !== "string" || !run.launchError.trim())) {
@@ -51,9 +51,10 @@ for (const run of runs) {
 
 async function publishGame(run, destination) {
   const game = join(root, run.runDir, "game");
-  if (run.publish === "dist") {
-    await access(join(game, "dist", "index.html"));
-    await cp(join(game, "dist"), destination, { recursive: true });
+  if (run.publish === "dist" || run.publish === "static") {
+    const source = run.publish === "static" ? game : join(game, "dist");
+    await access(join(source, "index.html"));
+    await cp(source, destination, { recursive: true, filter: path => !["node_modules", ".git", ".DS_Store"].includes(basename(path)) });
     return;
   }
   const scratch = await mkdtemp(join(tmpdir(), "td-vite-"));

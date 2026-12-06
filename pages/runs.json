@@ -1,5 +1,21 @@
 [
   {
+    "slug": "laguna-s2-1-q4",
+    "title": "Горы Чечни",
+    "model": "Laguna S 2.1 Q4",
+    "effort": "thinking",
+    "quantization": "UD-Q4_K_XL",
+    "execution": "local",
+    "hardware": "Apple M2 Max · 96 ГиБ",
+    "startedAt": "2026-12-06T08:49:10.152Z",
+    "durationSeconds": 7917,
+    "totalTokens": 10947005,
+    "runDir": "tower-defense-runs/laguna-s2.1-q4-thinking/2026-12-06T08-49-08.895Z-opencode-laguna-laguna-s2.1-q4-thinking-211Dm2",
+    "preview": "media/laguna-s2.1-q4.webp",
+    "alt": "Стартовое меню «Горы Чечни» с кнопками «Кампания», «Выбор уровня», «Настройки» и «Описание боя».",
+    "publish": "static"
+  },
+  {
     "slug": "gemma-4-26b-a4b",
     "title": "Caucasus Defense: 19th Century",
     "model": "Gemma 4 26B-A4B IT",
