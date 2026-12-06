@@ -13,7 +13,7 @@
     "runDir": "tower-defense-runs/gemma-4-26b-a4b-it-thinking/2026-12-05T23-29-48.318Z-opencode-gemma-gemma-4-26b-a4b-it-thinking-ImxHJz",
     "preview": "media/gemma-4.webp",
     "alt": "На чёрном поле видны счётчики золота, здоровья и волны, внизу — кнопки Start Wave и Pause.",
-    "launchError": "Сцена не загрузилась",
+    "launchError": "Чёрный экран, видны только счётчики и кнопки",
     "publish": "dist"
   },
   {
