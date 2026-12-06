@@ -11,6 +11,7 @@
 Проверка из корня репозитория:
 
 ```sh
+npm ci --ignore-scripts
 node scripts/build-pages.mjs
 python3 -m http.server 5379 --bind 127.0.0.1 --directory pages-dist
 ```

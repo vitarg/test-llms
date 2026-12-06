@@ -1,6 +1,13 @@
 const gallery = document.querySelector("#gallery");
 const entries = [...gallery.querySelectorAll(".entry")];
 const sort = document.querySelector("#sort");
+for (const button of gallery.querySelectorAll(".details")) {
+  const dialog = document.getElementById(button.getAttribute("commandfor"));
+  if (!("commandForElement" in button)) button.addEventListener("click", () => dialog.showModal());
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) dialog.close();
+  });
+}
 const params = new URLSearchParams(location.search);
 if ([...sort.options].some(option => option.value === params.get("sort"))) sort.value = params.get("sort");
 

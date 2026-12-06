@@ -20,6 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: npm ci --ignore-scripts
       - name: Build catalog and games
         run: node scripts/build-pages.mjs
       - uses: actions/upload-pages-artifact@v3
