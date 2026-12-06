@@ -1,6 +1,11 @@
 [
   {
     "slug": "laguna-s2-1-q4",
+    "gameLanguage": "ru",
+    "en": {
+      "title": "Mountains of Chechnya",
+      "alt": "The title screen with buttons for the campaign, level selection, settings and combat instructions."
+    },
     "title": "Горы Чечни",
     "model": "Laguna S 2.1 118B-A8B Q4",
     "weightBytes": 73395172000,
@@ -20,6 +25,12 @@
   },
   {
     "slug": "gemma-4-26b-a4b",
+    "gameLanguage": "en",
+    "en": {
+      "effort": "enabled",
+      "alt": "Gold, health and wave counters over a black screen, with Start Wave and Pause buttons below.",
+      "launchError": "Black screen with only counters and buttons"
+    },
     "title": "Caucasus Defense: 19th Century",
     "model": "Gemma 4 26B-A4B IT",
     "weightBytes": 23172478688,
@@ -40,6 +51,12 @@
   },
   {
     "slug": "inkling-2-mini",
+    "gameLanguage": "ru",
+    "en": {
+      "title": "Mountain Frontier",
+      "alt": "The development build's campaign menu shows an empty level list over the title screen.",
+      "failureReason": "OpenCode timed out before the game was finished"
+    },
     "title": "Горный рубеж",
     "model": "Inkling 2 Mini",
     "weightBytes": 16610544608,
@@ -61,6 +78,11 @@
   },
   {
     "slug": "qwen4",
+    "gameLanguage": "ru",
+    "en": {
+      "title": "Mountain Towers: Village Defense",
+      "alt": "A cannon tower and stone village houses on a wooded slope, with watchtowers along the road."
+    },
     "pinned": true,
     "title": "Башни гор — защита аула",
     "model": "Qwen4 35B-A3B",

@@ -56,6 +56,15 @@ svg { display: block }
 .resources a:hover, .details:hover { color: var(--mint); text-decoration: underline; text-underline-offset: .26em }
 .resources a span { color: var(--mint); font-variant-numeric: tabular-nums }
 .resources .repo { gap: .32rem }
+.masthead .resources { margin-left: auto }
+.language-switch {
+  flex: none; display: inline-flex; gap: .35rem; align-items: center;
+  color: var(--muted); font-size: .875rem; line-height: 1.4;
+}
+.language-switch a, .language-switch [aria-current] { padding: .45rem .25rem }
+.language-switch [aria-current] { color: var(--mint); font-weight: 700 }
+.language-switch a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em }
+.report-head h2 { flex: 1 }
 .repo svg, .report-close svg, .sorting svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round }
 
 .intro {
@@ -199,4 +208,9 @@ html:has(.report[open]) { overflow: hidden }
 @media (max-width: 22.5rem) {
   .wrap { width: calc(100% - 1.5rem) }
   .resources { gap: .55rem }
+}
+@media (max-width: 30rem) {
+  .masthead-inner { flex-wrap: wrap; padding-block: .5rem; gap: .15rem 1rem }
+  .masthead .language-switch { margin-left: auto }
+  .masthead .resources { order: 1; width: 100%; margin: 0; gap: 1.2rem }
 }

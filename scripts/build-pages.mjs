@@ -1,9 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { access, cp, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { access, cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderCatalog } from "./render-catalog.mjs";
+import { sumCounters } from "./benchmark-opencode.mjs";
+import { duration, timeRange } from "./run-time.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const pages = join(root, "pages");
@@ -16,7 +18,7 @@ function isChildPath(path, folder) {
     && path.split("/").every(part => /^[\w.-]+$/.test(part) && part !== "." && part !== "..");
 }
 
-const slugs = new Set(["media"]);
+const slugs = new Set(["media", "en"]);
 for (const run of runs) {
   if (typeof run.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(run.slug) || slugs.has(run.slug)) {
     throw new Error(`Invalid or duplicate catalog slug: ${run.slug}`);
@@ -49,6 +51,45 @@ for (const run of runs) {
   }
 }
 
+async function englishRun(run) {
+  const translated = { ...run, hardware: run.hardware?.replaceAll("ГиБ", "GiB") };
+  for (const field of ["title", "alt", "effort", "launchError", "failureReason", "previewNote", "hardware"]) {
+    if (run.en?.[field]) translated[field] = run.en[field];
+  }
+  const file = join(pages, "reports", "en", run.slug + ".md");
+  let report;
+  try {
+    report = await readFile(file, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return { ...translated, reportLang: "ru" };
+    throw error;
+  }
+  const format = (n, digits = 2) => Number.isFinite(n)
+    ? n.toLocaleString("en-US", { maximumFractionDigits: digits }) : "Unknown";
+  const start = new Date(run.startedAt);
+  const elapsed = Number.isFinite(run.durationSeconds) ? run.durationSeconds * 1000 : null;
+  const values = {
+    when: timeRange(start, elapsed === null ? null : new Date(start.getTime() + elapsed), "en"),
+    duration: elapsed === null ? "Unknown" : duration(elapsed, "en"),
+    tokens: format(run.totalTokens ?? run.minimumTokens),
+    weightsGB: Number.isFinite(run.weightBytes) ? format(run.weightBytes / 1e9) : "Unknown",
+    parametersB: format(run.parametersB),
+    activeParametersB: format(run.activeParametersB),
+    quantization: run.quantization ?? "Unknown",
+  };
+  if (/{{(?:input|output)Tokens}}/.test(report)) {
+    const usage = JSON.parse(await readFile(join(root, run.runDir, "usage-source.json"), "utf8"));
+    const counts = sumCounters(usage.sessions.map(session => session.tokens));
+    values.inputTokens = format(counts.input);
+    values.outputTokens = format(counts.output);
+  }
+  translated.report = report.replace(/{{(\w+)}}/g, (_, key) => {
+    if (!Object.hasOwn(values, key)) throw new Error(`Unknown report field ${key} in ${file}`);
+    return values[key];
+  });
+  return translated;
+}
+
 async function publishGame(run, destination) {
   const game = join(root, run.runDir, "game");
   if (run.publish === "dist" || run.publish === "static") {
@@ -77,6 +118,9 @@ try {
     await cp(join(pages, file), join(staging, file), { recursive: true });
   }
   await writeFile(join(staging, "index.html"), renderCatalog(template, runs));
+  await mkdir(join(staging, "en"));
+  const english = await Promise.all(runs.map(englishRun));
+  await writeFile(join(staging, "en", "index.html"), renderCatalog(template, english, "en"));
   for (const run of runs) {
     if (run.publish !== null) await publishGame(run, join(staging, run.slug));
   }

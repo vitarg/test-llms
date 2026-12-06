@@ -7,7 +7,7 @@ export function args(model, prompt) {
   return ["run", "--format", "json", "--model", model, prompt];
 }
 
-function sumCounters(rows) {
+export function sumCounters(rows) {
   let input = 0;
   let output = 0;
   let complete = true;

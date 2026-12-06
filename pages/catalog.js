@@ -7,9 +7,25 @@ for (const button of gallery.querySelectorAll(".details")) {
   dialog.addEventListener("click", event => {
     if (event.target === dialog) dialog.close();
   });
+  dialog.addEventListener("close", () => {
+    if (location.hash === "#" + dialog.id) {
+      const url = new URL(location.href);
+      url.hash = "";
+      history.replaceState(null, "", url);
+      button.focus({ preventScroll: true });
+    }
+  });
 }
 const params = new URLSearchParams(location.search);
 if ([...sort.options].some(option => option.value === params.get("sort"))) sort.value = params.get("sort");
+
+function updateLanguageLinks() {
+  for (const link of document.querySelectorAll(".language-switch a[hreflang]")) {
+    const url = new URL(link.href);
+    url.search = location.search;
+    link.href = url.href;
+  }
+}
 
 function update() {
   const key = sort.value;
@@ -30,10 +46,17 @@ function applySelection() {
   if (sort.value === "recent") url.searchParams.delete("sort"); else url.searchParams.set("sort", sort.value);
   history.replaceState(null, "", url);
   update();
+  updateLanguageLinks();
 }
 
 if (entries.length > 1) {
   sort.closest("label").hidden = false;
   update();
   sort.addEventListener("change", applySelection);
+}
+updateLanguageLinks();
+const linkedReport = document.getElementById(location.hash.slice(1));
+if (linkedReport?.matches("dialog.report")) {
+  linkedReport.closest("article").scrollIntoView({block: "nearest"});
+  linkedReport.showModal();
 }

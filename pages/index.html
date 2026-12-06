@@ -1,42 +1,45 @@
 <!doctype html>
-<html lang="ru">
+<html lang="{{lang}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11201d">
-  <meta name="description" content="Игры Tower Defense, созданные локальными языковыми моделями по одному промпту. Сыграйте в браузере и посмотрите, на каком железе получен каждый результат.">
-  <title>Tower Defense от локальных моделей · test-llms</title>
-  <link rel="icon" href="./media/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="./media/fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./catalog.js"></script>
+  <meta name="description" content="{{description}}">
+  <title>{{pageTitle}}</title>
+  <link rel="alternate" hreflang="ru" href="{{root}}/">
+  <link rel="alternate" hreflang="en" href="{{root}}/en/">
+  <link rel="icon" href="{{root}}/media/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="{{root}}/media/fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{root}}/styles.css">
+  <script type="module" src="{{root}}/catalog.js"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="wrap masthead-inner">
-      <a class="wordmark" href="./" aria-label="test-llms — главная"><img src="./media/mark.svg" width="32" height="32" alt="">test-llms</a>
-      <nav class="resources" aria-label="Материалы теста">
-        <a href="https://github.com/vitarg/test-llms/blob/main/tower-defense-prompt-v1.md">Промпт <span>v1</span></a>
-        <a href="https://github.com/vitarg/test-llms/blob/main/tower-defense-protocol-v1.md">Протокол</a>
+      <a class="wordmark" href="./" aria-label="{{home}}"><img src="{{root}}/media/mark.svg" width="32" height="32" alt="">test-llms</a>
+      <nav class="resources" aria-label="{{resources}}">
+        <a hreflang="ru" href="https://github.com/vitarg/test-llms/blob/main/tower-defense-prompt-v1.md">{{prompt}} <span>v1</span></a>
+        <a hreflang="ru" href="https://github.com/vitarg/test-llms/blob/main/tower-defense-protocol-v1.md">{{protocol}}</a>
         <a class="repo" href="https://github.com/vitarg/test-llms">GitHub <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M4.5 4H12v7.5"/></svg></a>
       </nav>
+      <!-- language-switch -->
     </div>
   </header>
   <main class="wrap">
     <header class="intro">
       <h1 lang="en">Tower Defense</h1>
-      <p>Что может сделать языковая модель на ноутбуке? У всех локальных моделей одно задание — создать браузерную 3D-игру о защите горного поселения с тремя уровнями.</p>
+      <p>{{intro}}</p>
     </header>
     <section aria-labelledby="gallery-title">
       <div class="toolbar">
-        <h2 id="gallery-title">Локальные прогоны <span><!-- run-count --></span></h2>
+        <h2 id="gallery-title">{{runs}} <span><!-- run-count --></span></h2>
         <label class="sorting" hidden>
           <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 5.5h11M3 10h8M3 14.5h5m8-5v7m-2.5-2.5L16 16.5l2.5-2.5"/></svg>
-          <span class="sr-only">Сортировка</span>
+          <span class="sr-only">{{sort}}</span>
           <select id="sort">
-            <option value="recent">Сначала новые</option>
-            <option value="duration">Меньше времени</option>
-            <option value="tokens">Меньше токенов</option>
+            <option value="recent">{{recent}}</option>
+            <option value="duration">{{shortest}}</option>
+            <option value="tokens">{{fewestTokens}}</option>
           </select>
           <svg class="chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>
         </label>
