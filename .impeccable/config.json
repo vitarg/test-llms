@@ -50,6 +50,24 @@
         ],
         "createdAt": "2026-12-06T08:40:18.926Z",
         "reason": "Agent review: each reported dialog uses child padding. Chrome measured 16px above the header and 24px below the report at viewport widths 320, 768 and 1440px."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "pages-dist/laguna-s2-1-q4/index.html"
+        ],
+        "createdAt": "2026-12-06T11:11:22.860Z",
+        "reason": "Benchmark review: the original Laguna run and published HTML/CSS match byte for byte. The measured 2.6:1 and 3.5:1 text contrast is part of the recorded model output under protocol v1."
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "pages-dist/laguna-s2-1-q4/index.html"
+        ],
+        "createdAt": "2026-12-06T11:11:22.874Z",
+        "reason": "Benchmark review: the #8b7d6b glow comes from the original Laguna stylesheet, verified against the run. Protocol v1 preserves model styling for comparison."
       }
     ]
   }
