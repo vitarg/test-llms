@@ -52,6 +52,10 @@ function entry(run, index) {
     ? `<a class="cover" href="./${escape(run.slug)}/" aria-label="${run.launchError ? action : "Играть в"} «${title}» — ${model} ${escape(run.effort ?? "")}">${picture}${caption}</a>`
     : `<div class="cover">${picture}${caption}</div>`;
   const dialogId = `report-${run.slug}`;
+  const specs = [];
+  if (Number.isFinite(run.weightBytes)) specs.push(`Веса <b>${(run.weightBytes / 1e9).toLocaleString("ru-RU", { maximumFractionDigits: 1 })} ГБ</b>`);
+  if (Number.isFinite(run.parametersB)) specs.push(`Параметры <b>${number.format(run.parametersB)} млрд</b>`);
+  if (Number.isFinite(run.activeParametersB)) specs.push(`Активные на токен <b>${number.format(run.activeParametersB)} млрд</b>`);
   return `<article class="entry"${run.pinned ? " data-pinned" : ""} data-start="${Date.parse(run.startedAt)}"
       data-duration="${run.durationSeconds ?? ""}" data-tokens="${run.totalTokens ?? ""}">
     <div class="cover-wrap">
@@ -61,10 +65,10 @@ function entry(run, index) {
     </div>
     <div class="entry-body">
       <div class="model-line"><h3>${model}</h3>${run.hardware ? `<span class="hardware"><span class="sr-only">Оборудование: </span>${escape(run.hardware)}</span>` : ""}</div>
+      ${specs.length ? `<p class="meta model-specs">${specs.map(spec => `<span>${spec}</span>`).join("")}</p>` : ""}
       <p class="meta">${run.pinned ? "<span><b>Закреплено</b></span>" : ""}${note ? `<span><b>${escape(note)}</b></span>` : ""}
         ${run.effort ? `<span>Рассуждение <b>${escape(run.effort)}</b></span>` : ""}
         ${run.quantization ? `<span title="Квантизация весов"><span class="sr-only">Квантизация </span>${escape(run.quantization)}</span>` : ""}
-        ${Number.isFinite(run.weightBytes) ? `<span>Веса <b>${(run.weightBytes / 1e9).toLocaleString("ru-RU", { maximumFractionDigits: 1 })} ГБ</b></span>` : ""}
         <time datetime="${escape(run.startedAt)}">${date.format(new Date(run.startedAt))}</time></p>
       <div class="entry-foot">
         <dl class="stats">
