@@ -88,11 +88,13 @@ h1 {
 .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.75rem clamp(1rem, 2vw, 2rem); margin: 1.5rem 0 4.5rem }
 .entry { container-type: inline-size; min-width: 0; display: flex; flex-direction: column; border-bottom: 1px solid var(--line) }
 .cover-wrap { position: relative }
-.failure-label {
+.run-label {
   position: absolute; z-index: 1; top: .8rem; right: .8rem; pointer-events: none;
-  padding: .3rem .7rem; border: 1px solid #aa715e; border-radius: .35rem;
-  background: #482b25; color: #ffddcd; font-size: .875rem; font-weight: 650;
+  padding: .3rem .7rem; border: 1px solid; border-radius: .35rem;
+  font-size: .875rem; font-weight: 650;
 }
+.failure-label { border-color: #aa715e; background: #482b25; color: #ffddcd }
+.success-label { border-color: #699d7c; background: #1b3c2b; color: #d5f6df }
 .cover {
   isolation: isolate; position: relative; display: flex; align-items: flex-end; width: 100%; aspect-ratio: 16 / 9;
   border-radius: .65rem; overflow: hidden; background: #20352d; color: white;

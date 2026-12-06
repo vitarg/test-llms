@@ -31,7 +31,8 @@ function entry(run, index) {
   return `<article class="entry" data-start="${Date.parse(run.startedAt)}"
       data-duration="${run.durationSeconds ?? ""}" data-tokens="${run.totalTokens ?? ""}">
     <div class="cover-wrap">
-      ${failure ? '<span class="failure-label">Неудачный прогон</span>' : ""}
+      ${failure ? '<span class="run-label failure-label">Неудачный прогон</span>' : ""}
+      ${run.publish && !failure ? '<span class="run-label success-label">Успешный прогон</span>' : ""}
       ${cover}
     </div>
     <div class="entry-body">
