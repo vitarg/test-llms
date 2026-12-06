@@ -68,6 +68,24 @@
         ],
         "createdAt": "2026-12-06T11:11:22.874Z",
         "reason": "Benchmark review: the #8b7d6b glow comes from the original Laguna stylesheet, verified against the run. Protocol v1 preserves model styling for comparison."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tower-defense-runs/laguna-s2.1-q4-thinking/2026-12-06T08-49-08.895Z-opencode-laguna-laguna-s2.1-q4-thinking-211Dm2/game/index.html"
+        ],
+        "createdAt": "2026-12-06T11:20:39.724Z",
+        "reason": "Benchmark review: archived HTML and CSS are byte-identical to the original Laguna run. Protocol v1 preserves its recorded text contrast."
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tower-defense-runs/laguna-s2.1-q4-thinking/2026-12-06T08-49-08.895Z-opencode-laguna-laguna-s2.1-q4-thinking-211Dm2/game/index.html"
+        ],
+        "createdAt": "2026-12-06T11:20:39.737Z",
+        "reason": "Benchmark review: archived HTML and CSS are byte-identical to the original Laguna run. Protocol v1 preserves its glow styling."
       }
     ]
   }
