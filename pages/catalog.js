@@ -1,5 +1,5 @@
 const gallery = document.querySelector("#gallery");
-const entries = [...gallery.querySelectorAll(".entry")];
+const entries = [...gallery.querySelectorAll(".entry:not([data-pinned])")];
 const sort = document.querySelector("#sort");
 for (const button of gallery.querySelectorAll(".details")) {
   const dialog = document.getElementById(button.getAttribute("commandfor"));
@@ -21,7 +21,7 @@ function update() {
     }
     return Number(b.dataset.start) - Number(a.dataset.start);
   });
-  gallery.replaceChildren(...ordered);
+  gallery.append(...ordered);
 }
 
 function applySelection() {

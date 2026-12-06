@@ -2,7 +2,8 @@
   {
     "slug": "laguna-s2-1-q4",
     "title": "Горы Чечни",
-    "model": "Laguna S 2.1 Q4",
+    "model": "Laguna S 2.1 118B-A8B Q4",
+    "weightBytes": 73395172000,
     "effort": "thinking",
     "quantization": "UD-Q4_K_XL",
     "execution": "local",
@@ -52,6 +53,7 @@
   },
   {
     "slug": "qwen4",
+    "pinned": true,
     "title": "Башни гор — защита аула",
     "model": "Qwen4 35B-A3B",
     "effort": "xhigh",

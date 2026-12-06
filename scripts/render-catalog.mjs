@@ -52,7 +52,7 @@ function entry(run, index) {
     ? `<a class="cover" href="./${escape(run.slug)}/" aria-label="${run.launchError ? action : "Играть в"} «${title}» — ${model} ${escape(run.effort ?? "")}">${picture}${caption}</a>`
     : `<div class="cover">${picture}${caption}</div>`;
   const dialogId = `report-${run.slug}`;
-  return `<article class="entry" data-start="${Date.parse(run.startedAt)}"
+  return `<article class="entry"${run.pinned ? " data-pinned" : ""} data-start="${Date.parse(run.startedAt)}"
       data-duration="${run.durationSeconds ?? ""}" data-tokens="${run.totalTokens ?? ""}">
     <div class="cover-wrap">
       ${failure ? '<span class="run-label failure-label">Неудачный прогон</span>' : ""}
@@ -61,9 +61,10 @@ function entry(run, index) {
     </div>
     <div class="entry-body">
       <div class="model-line"><h3>${model}</h3>${run.hardware ? `<span class="hardware"><span class="sr-only">Оборудование: </span>${escape(run.hardware)}</span>` : ""}</div>
-      <p class="meta">${note ? `<span><b>${escape(note)}</b></span>` : ""}
+      <p class="meta">${run.pinned ? "<span><b>Закреплено</b></span>" : ""}${note ? `<span><b>${escape(note)}</b></span>` : ""}
         ${run.effort ? `<span>Рассуждение <b>${escape(run.effort)}</b></span>` : ""}
         ${run.quantization ? `<span title="Квантизация весов"><span class="sr-only">Квантизация </span>${escape(run.quantization)}</span>` : ""}
+        ${Number.isFinite(run.weightBytes) ? `<span>Веса <b>${(run.weightBytes / 1e9).toLocaleString("ru-RU", { maximumFractionDigits: 1 })} ГБ</b></span>` : ""}
         <time datetime="${escape(run.startedAt)}">${date.format(new Date(run.startedAt))}</time></p>
       <div class="entry-foot">
         <dl class="stats">
@@ -84,7 +85,8 @@ function entry(run, index) {
 }
 
 export function renderCatalog(template, runs) {
-  const ordered = [...runs].sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
+  const ordered = [...runs].sort((a, b) =>
+    Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || Date.parse(b.startedAt) - Date.parse(a.startedAt));
   const entries = ordered.length ? ordered.map(entry).join("\n") : '<p class="empty">Пока нет опубликованных прогонов.</p>';
   return template.replace("<!-- run-count -->", String(runs.length)).replace("<!-- entries -->", () => entries);
 }
