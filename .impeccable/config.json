@@ -41,6 +41,15 @@
         ],
         "createdAt": "2026-12-05T23:54:06.467Z",
         "reason": "Agent review: the 3px gold left border on .hud-hint and .diag-item is present in the original Inkling run. Protocol v1 preserves the generated HTML and CSS for comparison."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages-dist/index.html"
+        ],
+        "createdAt": "2026-12-06T08:40:18.926Z",
+        "reason": "Agent review: each reported dialog uses child padding. Chrome measured 16px above the header and 24px below the report at viewport widths 320, 768 and 1440px."
       }
     ]
   }
