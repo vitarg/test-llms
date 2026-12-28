@@ -9,19 +9,33 @@ import { fileURLToPath } from "node:url";
 import * as claude from "./benchmark-claude.mjs";
 import * as codex from "./benchmark-codex.mjs";
 import * as opencode from "./benchmark-opencode.mjs";
+import * as vibe from "./benchmark-vibe.mjs";
 import { localModelSettings } from "./local-model-settings.mjs";
+import { runLimits, timeLimit, timeReason } from "./run-limits.mjs";
 import { duration, timeRange } from "./run-time.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const adapters = new Map(Object.entries({ claude, codex, opencode }));
-const help = "node scripts/run-tower-defense.mjs <codex|opencode|claude> <model> [runs-directory]";
+const adapters = new Map(Object.entries({ claude, codex, opencode, vibe }));
+const help = "node scripts/run-tower-defense.mjs <codex|opencode|claude|vibe> <model> [runs-directory]";
+const requiredContext = 131072;
 
-function runAgent(cli, args, cwd, out, err) {
+function contextMismatch(local, cli) {
+  if (!local) return;
+  const profile = cli === "vibe" ? "Vibe" : "OpenCode";
+  for (const [source, limit] of [[`в профиле ${profile}`, local.profileContext], ["на сервере", local.context]]) {
+    if (limit != null && limit !== requiredContext) {
+      return `Контекст ${source} — ${limit} токенов, требуется ${requiredContext}.`;
+    }
+  }
+}
+
+function runAgent(cli, args, cwd, out, err, limits) {
   return new Promise((resolveExit) => {
     const group = process.platform !== "win32";
     const child = spawn(cli, args, { cwd, detached: group, stdio: ["ignore", out, err] });
     let launchError;
     let interrupted;
+    let reason;
     let killTimer;
     function signalChild(signal) {
       if (!child.pid) return;
@@ -31,19 +45,33 @@ function runAgent(cli, args, cwd, out, err) {
         if (error.code !== "ESRCH") throw error;
       }
     }
-    function stop(signal) {
+    function stop(signal, cause) {
+      if (interrupted) return;
       interrupted = signal;
+      reason = cause;
       signalChild(signal);
-      killTimer ??= setTimeout(() => signalChild("SIGKILL"), 5000);
+      killTimer = setTimeout(() => signalChild("SIGKILL"), 5000);
     }
-    process.on("SIGINT", stop);
-    process.on("SIGTERM", stop);
+    const expires = Date.now() + timeLimit;
+    const deadline = setTimeout(() => stop("SIGINT", timeReason), timeLimit);
+    const monitor = setInterval(() => {
+      if (interrupted) return;
+      limits.sample();
+      const cause = Date.now() >= expires ? timeReason : limits.poll();
+      if (cause) stop("SIGINT", cause);
+    }, 250);
+    const forward = signal => stop(signal);
+    process.on("SIGINT", forward);
+    process.on("SIGTERM", forward);
     child.on("error", (error) => { launchError = error.message; });
     child.once("close", (code, signal) => {
+      clearTimeout(deadline);
+      clearInterval(monitor);
       clearTimeout(killTimer);
-      process.off("SIGINT", stop);
-      process.off("SIGTERM", stop);
-      resolveExit({ code, signal: interrupted || signal, launchError });
+      if (interrupted && group) signalChild("SIGKILL");
+      process.off("SIGINT", forward);
+      process.off("SIGTERM", forward);
+      resolveExit({ code, signal: interrupted || signal, launchError, reason });
     });
   });
 }
@@ -101,34 +129,60 @@ async function main() {
     cli: `${cli} · ${version.stdout?.trim() || "версия неизвестна"}`,
     clock: timeRange(new Date()), status: "Идёт прогон", duration: null, tokens: null,
     source: "[Журнал](events.jsonl)",
-    hardware: null, quantization: null, context: null, reasoning: null, ...local,
+    hardware: null, quantization: null, context: null, reasoning: null, memory: null, ...local,
   };
+  let mismatch = contextMismatch(local, cli);
+  if (local && !local.context) fields.context = "нет данных (лимит не проверен)";
+  if (mismatch) {
+    fields.status = `Не запущен. ${mismatch}`;
+    fields.source = "Промпт не отправлен.";
+  }
   writeCard(dir, template, fields);
   console.log(`Карточка: ${join(dir, "result.md")}`);
+  if (mismatch) throw new Error(fields.status);
+  if (local && !local.context) {
+    console.warn(`Контекст сервера не проверен. Требуется ${requiredContext} токенов. Повторная проверка после прогона.`);
+  }
   const adapter = adapters.get(cli);
-  const args = adapter.args(model, prompt);
+  const args = adapter.args(model, prompt, dir);
   const eventsPath = join(dir, "events.jsonl");
   const out = openSync(eventsPath, "wx", 0o600);
   const err = openSync(join(dir, "stderr.log"), "wx", 0o600);
+  const limits = runLimits(cli, parent, eventsPath, local);
+  await limits.sample();
   const started = new Date();
-  const start = performance.now();
   let exit;
+  let ended;
   try {
-    exit = await runAgent(cli, args, game, out, err);
+    const reason = limits.poll();
+    if (reason) {
+      fields.status = reason;
+      fields.source = "Промпт не отправлен.";
+      fields.memory = limits.memory;
+      writeCard(dir, template, fields);
+      throw new Error(reason);
+    }
+    exit = await runAgent(cli, args, game, out, err, limits);
+    ended = new Date();
+    exit.reason ??= await limits.finish();
   } finally {
+    limits.close();
     closeSync(out);
     closeSync(err);
   }
-  const elapsed = duration(performance.now() - start);
-  const ended = new Date();
-  if (local && (local.context === "нет данных" || local.quantization === "нет данных")) {
+  const elapsed = duration(ended - started);
+  fields.memory = limits.memory;
+  if (fields.memory?.startsWith("нет данных")) console.warn("Лимит памяти модели не удалось проверить.");
+  if (local && (!local.context || local.quantization === "нет данных")) {
     const loaded = await localModelSettings(cli, model, game);
-    for (const key of ["context", "quantization"]) {
-      if (fields[key] === "нет данных" && loaded) fields[key] = loaded[key];
-    }
+    if (loaded?.context) fields.context = loaded.context;
+    if (loaded && local.quantization === "нет данных") fields.quantization = loaded.quantization;
+    mismatch = contextMismatch(loaded, cli);
   }
-  const ok = exit.code === 0 && !exit.signal && !exit.launchError;
-  const stopReason = exit.launchError || exit.signal || `код выхода ${exit.code}`;
+  const exitOk = exit.code === 0 && !exit.signal && !exit.launchError && !exit.reason;
+  const ok = exitOk && !mismatch;
+  let stopReason = exit.reason || exit.launchError || exit.signal || `код выхода ${exit.code}`;
+  if (mismatch) stopReason = `Прогон не засчитан. ${mismatch}` + (exitOk ? "" : ` ${stopReason}`);
   fields.clock = timeRange(started, ended);
   fields.duration = elapsed;
   fields.status = ok ? "Завершён" : stopReason;
@@ -136,7 +190,9 @@ async function main() {
   writeCard(dir, template, fields);
   let usage;
   try {
-    usage = await readMeter(adapter, eventsPath, ok, game);
+    usage = adapter.readUsage
+      ? await adapter.readUsage(dir, exitOk)
+      : await readMeter(adapter, eventsPath, exitOk, game);
   } catch (error) {
     fields.source += ` · Ошибка чтения статистики: ${error.message}`;
     usage = { complete: false };
@@ -151,7 +207,7 @@ async function main() {
   const counts = [usage.input, usage.output, usage.total];
   const [input, output, total] = counts.map(n => n == null ? "нет данных" : n.toLocaleString("ru-RU"));
   const breakdown = `${total} всего (${input} входных, ${output} выходных)`;
-  if (usage.complete) {
+  if (exitOk && usage.complete) {
     fields.tokens = breakdown;
   } else if (counts.some(n => n != null)) {
     fields.tokens = `учёт неполный — ${breakdown}`;

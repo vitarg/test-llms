@@ -16,6 +16,11 @@ function parseJSON(text) {
   try { return JSON.parse(text); } catch { return null; }
 }
 
+function contextLimit(value) {
+  const size = Number(value);
+  if (Number.isSafeInteger(size) && size > 0) return size;
+}
+
 function hardware() {
   const cpu = cpus();
   let gpu;
@@ -51,6 +56,8 @@ export async function localModelSettings(cli, model, cwd) {
     }
     profile = definition?.variants?.find?.(v => v.id === variant)?.body;
     modelID = definition?.modelID ?? modelID;
+  } else if (cli === "vibe") {
+    endpoint = process.env.VIBE_API_BASE;
   } else {
     endpoint = cli === "codex" ? process.env.OPENAI_BASE_URL : process.env.ANTHROPIC_BASE_URL;
   }
@@ -69,6 +76,7 @@ export async function localModelSettings(cli, model, cwd) {
   const quant = weights?.match(/(?:^|[-_.])((?:UD-)?I?Q\d[\w]*|BF16|F16|F32)(?=[-.]|$)/i)?.[1];
   const kind = llama?.model_ftype ?? listed?.meta?.ftype ?? ollama?.details?.quantization_level;
   const reasoning = [];
+  if (cli === "vibe" && process.env.VIBE_THINKING) reasoning.push(`thinking ${process.env.VIBE_THINKING}`);
   if (variant) reasoning.push(`профиль ${variant}`);
   if (profile?.reasoning_effort) reasoning.push(`effort ${profile.reasoning_effort}`);
   if (Number.isFinite(profile?.reasoning_budget_tokens)) reasoning.push(`бюджет профиля ${profile.reasoning_budget_tokens} токенов`);
@@ -85,9 +93,12 @@ export async function localModelSettings(cli, model, cwd) {
   }
   if (serverBudget != null) reasoning.push(`бюджет сервера по умолчанию ${serverBudget}`);
   return {
+    port: url.port, weights, modelID,
     hardware: hardware(),
     quantization: [quant, kind && kind !== quant && kind, weights].filter(Boolean).join(" · ") || unknown,
-    context: llama?.default_generation_settings?.n_ctx ?? ollama?.context_length ?? listed?.meta?.n_ctx ?? unknown,
+    profileContext: contextLimit(cli === "vibe" ? process.env.VIBE_CONTEXT_LENGTH : definition?.limit?.context),
+    context: contextLimit(llama?.default_generation_settings?.n_ctx)
+      ?? contextLimit(ollama?.context_length) ?? contextLimit(listed?.meta?.n_ctx),
     reasoning: reasoning.join(", ") || "профиль не указан, эффективные настройки неизвестны",
   };
 }

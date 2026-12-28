@@ -61,7 +61,32 @@ else if (process.argv.includes("api")) {
   if (path === "/api/session/ses_a") emit({data: session});
   else if (path.includes("parentID=ses_a")) emit({data: [{...session, id: "ses_b", parentID: "ses_a"}]});
   else emit({data: []});
-} else emit({type: "step_finish", sessionID: "ses_a", part: {id: "prt_1", tokens}});
+} else {
+  require("node:fs").writeFileSync("received.txt", process.argv.at(-1));
+  emit({type: "step_finish", sessionID: "ses_a", part: {id: "prt_1", tokens}});
+}
+`;
+
+const fakeVibe = `#!/usr/bin/env node
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+if (process.argv.includes("--version")) {
+  console.log("vibe 3.2.9");
+  process.exit(0);
+}
+const args = process.argv.slice(2);
+const dir = args[5];
+assert.ok(path.isAbsolute(dir));
+assert.deepEqual(args.slice(0, -1), ["--model", "fixture", "--output", "streaming", "--output-dir", dir, "-p"]);
+fs.writeFileSync("received.txt", args.at(-1));
+fs.mkdirSync(dir);
+fs.writeFileSync(path.join(dir, "export.json"), JSON.stringify({
+  outcome: "finished", exit_code: 0, steps: 2, stop_reason: null,
+  error: process.env.BENCHMARK_TEST_MODE === "failure" ? "private failure" : null,
+  usage: {input_tokens: 250, output_tokens: 74, cached_input_tokens: 50, total_tokens: 324},
+  config: {private: true}, journal_dir: "/private/path",
+}));
 `;
 
 test("records elapsed time and final token totals, retaining a separate failed attempt", {
@@ -146,6 +171,57 @@ test("Claude counts cached input and all models once", () => {
   assert.deepEqual([input, output, total, complete], [31, 10, 41, true]);
 });
 
+test("Vibe checks both context limits and uses the final export even on a reported failure", {
+  skip: process.platform === "win32",
+}, async t => {
+  const temp = await mkdtemp(join(tmpdir(), "td-vibe-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  await writeFile(join(temp, "vibe"), fakeVibe, { mode: 0o755 });
+  let context;
+  const server = createServer((req, res) => {
+    const model = { id: "fixture", meta: { n_ctx: context, ftype: "fixture 4-bit" } };
+    res.end(JSON.stringify(req.url === "/v1/models" ? { data: [model] } : {}));
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  for (const mode of ["success", "failure", "profile", "server"]) {
+    context = mode === "server" ? 65536 : 131072;
+    const runs = join(temp, mode);
+    const run = promisify(execFile)(process.execPath, [runner, "vibe", "fixture", runs], {
+      env: {
+        ...process.env, PATH: temp + delimiter + process.env.PATH, BENCHMARK_TEST_MODE: mode,
+        VIBE_API_BASE: `http://127.0.0.1:${server.address().port}/v1`, VIBE_THINKING: "max",
+        VIBE_CONTEXT_LENGTH: mode === "profile" ? "32768" : "131072",
+      },
+    });
+    if (mode === "success") await run;
+    else await assert.rejects(run, { code: 1 });
+    const [folder] = await readdir(runs);
+    const dir = join(runs, folder);
+    const card = await readFile(join(dir, "result.md"), "utf8");
+    if (mode === "profile" || mode === "server") {
+      assert.match(card, mode === "profile" ? /в профиле Vibe — 32768/ : /на сервере — 65536/);
+      assert.deepEqual(await readdir(join(dir, "game")), []);
+      continue;
+    }
+    assert.equal(await readFile(join(dir, "game/received.txt"), "utf8"), prompt);
+    assert.match(card, /fixture 4-bit/);
+    assert.match(card, /thinking max/);
+    assert.match(card, /токенах \| 131072/);
+    assert.match(card, /324 всего \(250 входных, 74 выходных\)/);
+    const evidence = await readFile(join(dir, "usage-source.json"), "utf8");
+    assert.equal(JSON.parse(evidence).usage.cached_input_tokens, 50);
+    assert.doesNotMatch(evidence, /private|config|journal_dir/);
+    if (mode === "failure") {
+      assert.match(card, /учёт неполный/);
+      assert.doesNotMatch(card, /Завершён/);
+    } else {
+      assert.match(card, /Завершён/);
+      assert.doesNotMatch(card, /учёт неполный/);
+    }
+  }
+});
+
 test("local cards capture the selected weights, host, runtime context and requested reasoning", {
   skip: process.platform === "win32",
 }, async t => {
@@ -156,19 +232,22 @@ test("local cards capture the selected weights, host, runtime context and reques
   const server = createServer((req, res) => {
     res.end(JSON.stringify(req.url === "/props" ? {
       model_alias: alias, model_path: "/private/weights/demo-UD-Q4_K_XL.gguf",
-      default_generation_settings: { n_ctx: 12345, params: { reasoning_budget_tokens: 512 } },
+      default_generation_settings: { n_ctx: 131072, params: { reasoning_budget_tokens: 512 } },
     } : {}));
   });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   t.after(() => server.close());
   const provider = {
     settings: { baseURL: `http://127.0.0.1:${server.address().port}/v1` },
-    models: { demo: { modelID: "served-name", variants: [{ id: "high", body: { reasoning_budget_tokens: 2048 } }] } },
+    models: { demo: {
+      modelID: "served-name", limit: { context: 131072 },
+      variants: [{ id: "high", body: { reasoning_budget_tokens: 2048 } }],
+    } },
   };
   for (const match of [true, false]) {
     if (!match) alias = "different-model";
     const runs = join(temp, String(match));
-    await promisify(execFile)(process.execPath, [runner, "opencode", "local/demo#high", runs], {
+    const { stderr } = await promisify(execFile)(process.execPath, [runner, "opencode", "local/demo#high", runs], {
       env: { ...process.env, PATH: temp + delimiter + process.env.PATH,
         FIXTURE_CONFIG: JSON.stringify([{ info: { providers: { local: provider } } }]) },
     });
@@ -179,11 +258,62 @@ test("local cards capture the selected weights, host, runtime context and reques
     assert.doesNotMatch(card, /\/private\/weights/);
     if (match) {
       assert.match(card, /UD-Q4_K_XL/);
-      assert.match(card, /токенах \| 12345/);
+      assert.match(card, /токенах \| 131072/);
       assert.match(card, /бюджет сервера по умолчанию 512/);
     } else {
       assert.match(card, /Квантизация весов \| нет данных/);
-      assert.match(card, /токенах \| нет данных/);
+      assert.match(card, /токенах \| нет данных \(лимит не проверен\)/);
+      assert.match(stderr, /Контекст сервера не проверен/);
+    }
+  }
+});
+
+test("local context is checked before sending the prompt and after a delayed model load", {
+  skip: process.platform === "win32",
+}, async t => {
+  const temp = await mkdtemp(join(tmpdir(), "td-context-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  await writeFile(join(temp, "opencode"), fakeOpenCode, { mode: 0o755 });
+  let contexts;
+  const server = createServer((req, res) => {
+    const context = req.url === "/api/ps" && contexts.shift();
+    res.end(JSON.stringify(context ? { models: [{ name: "demo", context_length: context }] } : {}));
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  for (const [name, profile, limits, failure] of [
+    ["profile", 32768, [131072], /в профиле OpenCode — 32768/],
+    ["server", 131072, [262144], /на сервере — 262144/],
+    ["loaded", 131072, [null, 131072]],
+    ["late", 131072, [null, 65536], /на сервере — 65536/],
+  ]) {
+    contexts = [...limits];
+    const runs = join(temp, name);
+    const local = {
+      settings: { baseURL: `http://127.0.0.1:${server.address().port}/v1` },
+      models: { demo: { limit: { context: profile } } },
+    };
+    const run = promisify(execFile)(process.execPath, [runner, "opencode", "local/demo", runs], {
+      env: { ...process.env, PATH: temp + delimiter + process.env.PATH,
+        FIXTURE_CONFIG: JSON.stringify([{ info: { providers: { local } } }]) },
+    });
+    if (failure) await assert.rejects(run, { code: 1 });
+    else await run;
+    const [folder] = await readdir(runs);
+    const dir = join(runs, folder);
+    const card = await readFile(join(dir, "result.md"), "utf8");
+    if (failure) {
+      assert.match(card, failure);
+      assert.match(card, /требуется 131072/);
+    }
+    if (limits[0] != null) {
+      assert.match(card, /Не запущен/);
+      assert.doesNotMatch(card, /events.jsonl/);
+      assert.deepEqual(await readdir(join(dir, "game")), []);
+    } else {
+      assert.match(card, failure ? /Прогон не засчитан/ : /Завершён/);
+      assert.ok(card.includes(`токенах | ${limits[1]} |`));
+      assert.match(card, /40 всего/);
     }
   }
 });
