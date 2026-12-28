@@ -6,6 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { agentRetries } from "./benchmark-retries.mjs";
+import { currentBenchmark } from "./benchmark-version.mjs";
 
 const runner = fileURLToPath(new URL("./run-tower-defense.mjs", import.meta.url));
 const prompt = await readFile(new URL("../tower-defense-prompt-v1.md", import.meta.url), "utf8");
@@ -162,6 +163,7 @@ test("an already oversized server fails before receiving the prompt", posix, asy
   const dir = join(work, folder);
   assert.deepEqual(await readdir(join(dir, "game")), []);
   const card = await readFile(join(dir, "result.md"), "utf8");
+  assert.ok(card.split("\n").includes(`| Версия бенчмарка | ${currentBenchmark} |`));
   assert.match(card, /Провал — превышен лимит памяти 60 ГиБ/);
   assert.match(card, /61 ГиБ · RSS/);
   assert.match(card, /Промпт не отправлен/);

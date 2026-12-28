@@ -2,6 +2,7 @@
 
 | Run | Result |
 |---|---|
+| Benchmark version | {{benchmarkVersion}} |
 | Status | Partial result. The project builds, but opens to a black screen with counters and buttons. |
 | When | {{when}} |
 | Duration | **{{duration}}** |

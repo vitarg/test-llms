@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import * as claude from "./benchmark-claude.mjs";
 import * as codex from "./benchmark-codex.mjs";
 import * as opencode from "./benchmark-opencode.mjs";
+import { currentBenchmark } from "./benchmark-version.mjs";
 import * as vibe from "./benchmark-vibe.mjs";
 import { localModelSettings } from "./local-model-settings.mjs";
 import { runLimits, timeLimit, timeReason } from "./run-limits.mjs";
@@ -111,7 +112,7 @@ async function main() {
   if (!adapters.has(cli) || !model?.trim() || extra.length) throw new Error(help);
 
   const prompt = readFileSync(join(root, "tower-defense-prompt-v1.md"), "utf8");
-  const protocol = readFileSync(join(root, "tower-defense-protocol-v1.md"), "utf8");
+  const protocol = readFileSync(join(root, `tower-defense-protocol-${currentBenchmark}.md`), "utf8");
   const template = protocol.match(/^\| Прогон \| Результат \|\n(?:\|[^\n]*\|\n?)+/m)?.[0].trimEnd();
   if (!template) throw new Error("В протоколе отсутствует шаблон карточки");
   const parent = resolve(directory ?? join(dirname(root), `${basename(root)}-runs`));
@@ -126,6 +127,7 @@ async function main() {
   const local = await localModelSettings(cli, model, game);
   const fields = {
     run: model,
+    benchmark: currentBenchmark,
     cli: `${cli} · ${version.stdout?.trim() || "версия неизвестна"}`,
     clock: timeRange(new Date()), status: "Идёт прогон", duration: null, tokens: null,
     source: "[Журнал](events.jsonl)",

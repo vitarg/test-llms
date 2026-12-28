@@ -19,8 +19,8 @@ for (const button of gallery.querySelectorAll(".details")) {
 const params = new URLSearchParams(location.search);
 if ([...sort.options].some(option => option.value === params.get("sort"))) sort.value = params.get("sort");
 
-function updateLanguageLinks() {
-  for (const link of document.querySelectorAll(".language-switch a[hreflang]")) {
+function updateCatalogLinks() {
+  for (const link of document.querySelectorAll(".language-switch a, .version-switch a, .archive-link")) {
     const url = new URL(link.href);
     url.search = location.search;
     link.href = url.href;
@@ -46,7 +46,7 @@ function applySelection() {
   if (sort.value === "recent") url.searchParams.delete("sort"); else url.searchParams.set("sort", sort.value);
   history.replaceState(null, "", url);
   update();
-  updateLanguageLinks();
+  updateCatalogLinks();
 }
 
 if (entries.length > 1) {
@@ -54,9 +54,14 @@ if (entries.length > 1) {
   update();
   sort.addEventListener("change", applySelection);
 }
-updateLanguageLinks();
+updateCatalogLinks();
 const linkedReport = document.getElementById(location.hash.slice(1));
 if (linkedReport?.matches("dialog.report")) {
   linkedReport.closest("article").scrollIntoView({block: "nearest"});
   linkedReport.showModal();
+} else if (location.hash.startsWith("#report-")) {
+  // Links shared before the catalog was split into benchmark versions.
+  const archive = [...document.querySelectorAll(".version-switch a")].find(link =>
+    link.dataset.reports.split(" ").includes(location.hash.slice(1)));
+  if (archive) location.replace(archive.href + location.hash);
 }

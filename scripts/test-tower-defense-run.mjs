@@ -8,10 +8,12 @@ import { delimiter, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { createMeter as claudeMeter } from "./benchmark-claude.mjs";
+import { currentBenchmark } from "./benchmark-version.mjs";
 import { duration, timeRange } from "./run-time.mjs";
 
 const runner = fileURLToPath(new URL("./run-tower-defense.mjs", import.meta.url));
 const prompt = await readFile(new URL("../tower-defense-prompt-v1.md", import.meta.url), "utf8");
+const versionRow = `| Версия бенчмарка | ${currentBenchmark} |`;
 
 test("formats duration and shows the second Moscow date across midnight", () => {
   assert.equal(duration(1601461), "26 мин 41 с");
@@ -123,6 +125,7 @@ test("records elapsed time and final token totals, retaining a separate failed a
   assert.equal(await readFile(join(firstDir, "prompt.md"), "utf8"), prompt);
   assert.equal((await readFile(join(firstDir, "game/received.txt"), "utf8")).trimEnd(), prompt.trimEnd());
   const card = await readFile(join(firstDir, "result.md"), "utf8");
+  assert.ok(card.split("\n").includes(versionRow));
   assert.match(card, /224 всего \(210 входных, 14 выходных\)/);
   assert.doesNotMatch(card, /Квантизация весов/);
   const elapsed = card.split("\n").find(line => /длительность/i.test(line));
@@ -135,6 +138,7 @@ test("records elapsed time and final token totals, retaining a separate failed a
   assert.equal(allFolders.length, 2);
   const nextDir = join(runs, allFolders.find(name => name !== folders[0]));
   const failedCard = await readFile(join(nextDir, "result.md"), "utf8");
+  assert.ok(failedCard.split("\n").includes(versionRow));
   assert.match(failedCard, /ошибк|fixture failure|код\D+1/i);
   assert.match(failedCard, /нет данных/i);
   assert.equal(await readFile(join(firstDir, "result.md"), "utf8"), card);
@@ -199,6 +203,7 @@ test("Vibe checks both context limits and uses the final export even on a report
     const [folder] = await readdir(runs);
     const dir = join(runs, folder);
     const card = await readFile(join(dir, "result.md"), "utf8");
+    assert.ok(card.split("\n").includes(versionRow));
     if (mode === "profile" || mode === "server") {
       assert.match(card, mode === "profile" ? /в профиле Vibe — 32768/ : /на сервере — 65536/);
       assert.deepEqual(await readdir(join(dir, "game")), []);

@@ -2,6 +2,7 @@
 
 | Run | Result |
 |---|---|
+| Benchmark version | {{benchmarkVersion}} |
 | Status | Partial result. The game does not start. |
 | When | {{when}} |
 | Duration | **{{duration}}** |

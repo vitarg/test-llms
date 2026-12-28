@@ -3,7 +3,8 @@ import { access, cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "nod
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderCatalog } from "./render-catalog.mjs";
+import { catalogPath, renderCatalog } from "./render-catalog.mjs";
+import { benchmarkVersions } from "./benchmark-version.mjs";
 import { sumCounters } from "./benchmark-opencode.mjs";
 import { duration, timeRange } from "./run-time.mjs";
 
@@ -18,7 +19,7 @@ function isChildPath(path, folder) {
     && path.split("/").every(part => /^[\w.-]+$/.test(part) && part !== "." && part !== "..");
 }
 
-const slugs = new Set(["media", "en"]);
+const slugs = new Set(["media", "en", ...benchmarkVersions]);
 for (const run of runs) {
   if (typeof run.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(run.slug) || slugs.has(run.slug)) {
     throw new Error(`Invalid or duplicate catalog slug: ${run.slug}`);
@@ -45,6 +46,10 @@ for (const run of runs) {
     throw new Error(`A failed run without a build requires publish: null and a reason: ${run.slug}`);
   }
   run.report = await readFile(join(root, run.runDir, "result.md"), "utf8");
+  run.benchmarkVersion = run.report.match(/^\| Версия бенчмарка \| (v\d+) \|$/m)?.[1];
+  if (!benchmarkVersions.includes(run.benchmarkVersion)) {
+    throw new Error(`Missing or unknown benchmark version in ${run.runDir}/result.md`);
+  }
   if (run.preview != null) {
     if (!isChildPath(run.preview, "media")) throw new Error(`Invalid preview path: ${run.preview}`);
     await access(join(pages, run.preview));
@@ -69,6 +74,7 @@ async function englishRun(run) {
   const start = new Date(run.startedAt);
   const elapsed = Number.isFinite(run.durationSeconds) ? run.durationSeconds * 1000 : null;
   const values = {
+    benchmarkVersion: run.benchmarkVersion,
     when: timeRange(start, elapsed === null ? null : new Date(start.getTime() + elapsed), "en"),
     duration: elapsed === null ? "Unknown" : duration(elapsed, "en"),
     tokens: format(run.totalTokens ?? run.minimumTokens),
@@ -117,10 +123,14 @@ try {
   for (const file of ["styles.css", "catalog.js", "media"]) {
     await cp(join(pages, file), join(staging, file), { recursive: true });
   }
-  await writeFile(join(staging, "index.html"), renderCatalog(template, runs));
-  await mkdir(join(staging, "en"));
   const english = await Promise.all(runs.map(englishRun));
-  await writeFile(join(staging, "en", "index.html"), renderCatalog(template, english, "en"));
+  for (const [lang, localized] of [["ru", runs], ["en", english]]) {
+    for (const version of benchmarkVersions) {
+      const directory = join(staging, catalogPath(lang, version));
+      await mkdir(directory, { recursive: true });
+      await writeFile(join(directory, "index.html"), renderCatalog(template, localized, lang, version));
+    }
+  }
   for (const run of runs) {
     if (run.publish !== null) await publishGame(run, join(staging, run.slug));
   }

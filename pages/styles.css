@@ -81,10 +81,21 @@ h1 {
   text-transform: uppercase;
 }
 .intro p { max-width: 28rem; padding-bottom: .15rem; color: var(--muted); font-size: clamp(1rem, 1.23vw, 1.12rem); text-wrap: pretty }
-.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-block: 1px solid var(--line); padding-block: .65rem }
+.toolbar { display: flex; align-items: center; gap: 1.75rem; border-block: 1px solid var(--line) }
 .toolbar h2 { font-size: 1rem; font-weight: 620 }
-.toolbar h2 span { margin-left: .35rem; color: var(--muted); font-weight: 450; font-variant-numeric: tabular-nums }
-.sorting { position: relative; color: var(--muted) }
+.version-switch { display: flex; gap: .4rem; font-variant-numeric: tabular-nums }
+.version-switch > * {
+  display: inline-flex; gap: .55rem; align-items: center; min-height: 3.75rem;
+  padding-inline: .95rem; font-size: 1.06rem; font-weight: 620; color: var(--muted);
+}
+.version-count {
+  font-size: .875rem; padding: 0 .45rem; line-height: 1.5rem; border-radius: .35rem;
+  color: var(--ink); background: #273b34; text-align: center;
+}
+.version-switch [aria-current] { color: var(--mint); box-shadow: inset 0 -3px var(--mint) }
+.version-switch [aria-current] .version-count { background: var(--mint); color: var(--paper) }
+.version-switch a:hover { color: var(--ink); background: #192d27 }
+.sorting { position: relative; color: var(--muted); margin-left: auto }
 .sorting > svg { position: absolute; pointer-events: none; left: .65rem }
 .sorting .chevron { left: auto; right: .6rem; width: .75rem }
 .sorting select {
@@ -131,9 +142,10 @@ h1 {
 .model-line { justify-content: space-between; align-items: baseline; gap: .25rem .8rem; flex-wrap: wrap }
 .model-line h3 { font-size: clamp(1.35rem, 2.2vw, 1.87rem); line-height: 1.2; font-weight: 620; letter-spacing: -.032em; overflow-wrap: anywhere }
 .hardware { color: var(--muted); font-size: .875rem }
-.meta { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .6rem; color: var(--muted); font-size: .82rem; padding-top: .32rem }
+.meta { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 1.4rem; overflow: clip; color: var(--muted); font-size: .82rem; padding-top: .32rem }
 .meta b { color: var(--ink); font-weight: 540 }
-.meta > * + *::before { content: "·"; padding-right: .6rem }
+.meta > * + * { position: relative }
+.meta > * + *::before { content: "·"; position: absolute; left: -.8rem }
 .entry-foot { display: grid; grid-template-columns: minmax(0, 1fr) max-content; margin-top: auto; align-items: end; gap: .75rem 1rem; padding: 1.25rem 0 1.05rem }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem }
 .stats dt { color: var(--muted); font-size: .75rem }
@@ -168,7 +180,19 @@ html:has(.report[open]) { overflow: hidden }
   .report-body td, .report-body tr > td:first-child { width: auto; padding: 0; border: 0 }
   .report-body td:first-child { font-size: .875rem }
 }
-.empty { color: var(--muted); padding: 1.5rem 0 }
+.empty {
+  grid-column: 1 / -1; display: flex; flex-direction: column; align-items: start; justify-content: center;
+  min-height: clamp(22rem, 34vw, 29rem); padding-block: 2rem;
+  background: url("./media/valley.svg") no-repeat right center / 64% auto;
+}
+.empty h3 { font: 510 clamp(1.9rem, 3.3vw, 2.85rem)/1.17 var(--display); letter-spacing: -.015em }
+.empty p { max-width: min(38%, 27rem); margin-top: 1rem; font-size: 1.03rem; line-height: 1.6; color: var(--muted); text-wrap: pretty }
+.archive-link {
+  display: inline-flex; align-items: center; gap: 1rem; padding: .8rem 1.15rem; margin-top: 1.6rem;
+  font-weight: 640; font-size: .95rem; color: var(--paper); background: var(--mint); border-radius: .38rem;
+}
+.archive-link span { font-size: 1.3rem; line-height: 1 }
+.archive-link:hover { background: #ddffe8 }
 
 @media (min-width: 42.01rem) {
   .entry:only-child {
@@ -198,9 +222,14 @@ html:has(.report[open]) { overflow: hidden }
   .intro { align-items: start; flex-direction: column; gap: .9rem; padding: 1.7rem 0 1.5rem }
   h1 { font-size: clamp(3.1rem, 13vw, 4.5rem) }
   .intro p { font-size: .96rem; max-width: 36rem }
-  .toolbar { flex-wrap: wrap; gap: .25rem; padding-block: .45rem }
-  .sorting { margin-left: auto }
+  .toolbar { flex-wrap: wrap; gap: 0 .8rem }
+  .version-switch { margin-left: auto }
+  .version-switch > * { min-height: 3.25rem; padding-inline: .65rem; gap: .4rem }
+  .sorting { margin-block: .35rem }
   .gallery { grid-template-columns: minmax(0, 1fr); margin: 1rem 0 2.5rem; row-gap: 1.6rem }
+  .empty { padding: .9rem 0 56%; background-position: center bottom; background-size: 100% auto }
+  .empty p { max-width: 29rem; font-size: 1rem; margin-top: .75rem }
+  .archive-link { margin-top: 1.15rem }
   .cover-caption { padding: 1rem }
   .entry-foot { padding: 1rem 0 }
   .play { min-height: 2.5rem }
@@ -208,6 +237,8 @@ html:has(.report[open]) { overflow: hidden }
 @media (max-width: 22.5rem) {
   .wrap { width: calc(100% - 1.5rem) }
   .resources { gap: .55rem }
+  .toolbar h2 { font-size: .9rem }
+  .version-switch > * { padding-inline: .4rem }
 }
 @media (max-width: 30rem) {
   .masthead-inner { flex-wrap: wrap; padding-block: .5rem; gap: .15rem 1rem }

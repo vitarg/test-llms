@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11201d">
   <meta name="description" content="{{description}}">
-  <title>{{pageTitle}}</title>
-  <link rel="alternate" hreflang="ru" href="{{root}}/">
-  <link rel="alternate" hreflang="en" href="{{root}}/en/">
+  <title>{{pageTitle}} · {{version}}</title>
+  <link rel="alternate" hreflang="ru" href="{{ruPage}}">
+  <link rel="alternate" hreflang="en" href="{{enPage}}">
   <link rel="icon" href="{{root}}/media/mark.svg" type="image/svg+xml">
   <link rel="preload" href="{{root}}/media/fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{root}}/styles.css">
@@ -16,10 +16,10 @@
 <body>
   <header class="masthead">
     <div class="wrap masthead-inner">
-      <a class="wordmark" href="./" aria-label="{{home}}"><img src="{{root}}/media/mark.svg" width="32" height="32" alt="">test-llms</a>
+      <a class="wordmark" href="{{homeUrl}}" aria-label="{{home}}"><img src="{{root}}/media/mark.svg" width="32" height="32" alt="">test-llms</a>
       <nav class="resources" aria-label="{{resources}}">
         <a hreflang="ru" href="https://github.com/vitarg/test-llms/blob/main/tower-defense-prompt-v1.md">{{prompt}} <span>v1</span></a>
-        <a hreflang="ru" href="https://github.com/vitarg/test-llms/blob/main/tower-defense-protocol-v1.md">{{protocol}}</a>
+        <a hreflang="ru" href="https://github.com/vitarg/test-llms/blob/main/tower-defense-protocol-{{version}}.md">{{protocol}} <span>{{version}}</span></a>
         <a class="repo" href="https://github.com/vitarg/test-llms">GitHub <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M4.5 4H12v7.5"/></svg></a>
       </nav>
       <!-- language-switch -->
@@ -32,7 +32,8 @@
     </header>
     <section aria-labelledby="gallery-title">
       <div class="toolbar">
-        <h2 id="gallery-title">{{runs}} <span><!-- run-count --></span></h2>
+        <h2 id="gallery-title">{{runs}}</h2>
+        <!-- version-switch -->
         <label class="sorting" hidden>
           <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 5.5h11M3 10h8M3 14.5h5m8-5v7m-2.5-2.5L16 16.5l2.5-2.5"/></svg>
           <span class="sr-only">{{sort}}</span>

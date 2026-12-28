@@ -2,6 +2,7 @@
 
 | Run | Result |
 |---|---|
+| Benchmark version | {{benchmarkVersion}} |
 | Status | Successful run |
 | When | {{when}} |
 | Duration | **{{duration}}** |
