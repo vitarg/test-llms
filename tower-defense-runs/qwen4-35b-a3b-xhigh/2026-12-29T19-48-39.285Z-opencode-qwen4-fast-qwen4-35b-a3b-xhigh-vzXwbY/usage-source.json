@@ -1,0 +1,18 @@
+{
+  "source": "opencode api /api/session",
+  "sessions": [
+    {
+      "id": "ses_d3ca6fcf0ffe563AMpgHYGoU91",
+      "tokens": {
+        "input": 168788,
+        "output": 111400,
+        "reasoning": 84804,
+        "cache": {
+          "read": 8268896,
+          "write": 0
+        }
+      },
+      "outcome": "succeeded"
+    }
+  ]
+}

@@ -1,5 +1,30 @@
 [
   {
+    "slug": "qwen4-v2",
+    "gameLanguage": "ru",
+    "en": {
+      "title": "Towers Above the Argun",
+      "alt": "A stone watchtower overlooks the village, with a wooden bridge across the river and a preview of the first wave."
+    },
+    "title": "Башни над Аргунью",
+    "model": "Qwen4 35B-A3B",
+    "weightBytes": 36239364384,
+    "parametersB": 56.4,
+    "activeParametersB": 3,
+    "effort": "xhigh",
+    "quantization": "UD-Q4_K_XL",
+    "execution": "local",
+    "hardware": "Apple M2 Max · 96 ГиБ",
+    "startedAt": "2026-12-29T19:48:40.102Z",
+    "durationSeconds": 2707,
+    "totalTokens": null,
+    "minimumTokens": 8633888,
+    "runDir": "tower-defense-runs/qwen4-35b-a3b-xhigh/2026-12-29T19-48-39.285Z-opencode-qwen4-fast-qwen4-35b-a3b-xhigh-vzXwbY",
+    "preview": "media/qwen4-v2.webp",
+    "alt": "Каменная башня над селением, деревянный мост через реку и разведка перед первой волной.",
+    "publish": "dist"
+  },
+  {
     "slug": "laguna-s2-1-q4",
     "gameLanguage": "ru",
     "en": {
